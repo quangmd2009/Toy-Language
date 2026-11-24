@@ -1,2 +1,5 @@
 # Toy-Language
 Dinky is a toy language for my Deadline.exe game, where you solve coding problems under a strict deadline.(Wow that's in the name)
+
+VERSIONS
+v0.1.0 - Added a simple tokenizer with PLUS and NUMBER
