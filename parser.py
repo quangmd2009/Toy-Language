@@ -1,0 +1,94 @@
+from tokens import TokenType, Token
+
+class operator_node:
+    def __init__(self,op, l, r):
+        self.op = op
+        self.l = l
+        self.r = r
+
+class number_node:
+    def __init__(self, value):
+        self.value = value
+
+def parse(tokens):
+    root = parse_addition(0, tokens)
+    if root[1] != len(tokens):
+        raise Exception("Unexpected tokens at the end")
+    return root[0]
+
+
+
+
+
+def parse_addition(i, tokens):
+    left = parse_multiplication(i, tokens)
+    i = left[1]
+    left_node = left[0]
+
+    while i < len(tokens) and tokens[i].type in (TokenType.PLUS, TokenType.MINUS):
+        op = tokens[i].type
+        i += 1
+        right = parse_multiplication(i, tokens)
+        i = right[1]
+        right_node = right[0]
+        left_node = operator_node(op, left_node, right_node)
+
+    return (left_node, i)
+
+def parse_multiplication(i, tokens):
+    left = parse_primary(i, tokens)
+    i = left[1]
+    left_node = left[0]
+
+    while i < len(tokens) and tokens[i].type in (TokenType.MULT, TokenType.DIV):
+        op = tokens[i].type
+        i += 1
+        right = parse_primary(i, tokens)
+        i = right[1]
+        right_node = right[0]
+        left_node = operator_node(op, left_node, right_node)
+
+    return (left_node, i)
+
+def parse_primary(i, tokens):
+    t = tokens[i]
+    
+    if i >= len(tokens):
+        raise Exception("Expected number and found end of input")
+
+    if t.type == TokenType.NUMBER:
+        return (number_node(t.value), i + 1)
+    elif t.type == TokenType.LPAREN:
+        inner = parse_addition(i + 1, tokens)
+        i = inner[1]
+        if tokens[i].type != TokenType.RPAREN:
+            raise Exception("Expected closing parenthesis")
+        return (inner[0], i + 1)
+    else:
+        raise Exception("Expected number or opening parenthesis")
+
+
+
+
+
+def print_tree(node, prefix="", is_last=True, is_root=True):
+    if isinstance(node, number_node):
+        label = str(node.value)
+    elif isinstance(node, operator_node):
+        op = node.op.type if isinstance(node.op, Token) else node.op
+        label = op.name if hasattr(op, "name") else str(op)
+    else:
+        return
+
+    if is_root:
+        print(label)
+    else:
+        branch = "└── " if is_last else "├── "
+        print(prefix + branch + label)
+
+    if isinstance(node, operator_node):
+        child_prefix = prefix if is_root else prefix + (
+            "    " if is_last else "│   "
+        )
+        print_tree(node.l, child_prefix, is_last=False, is_root=False)
+        print_tree(node.r, child_prefix, is_last=True, is_root=False)

@@ -5,3 +5,5 @@ VERSIONS
 v0.1.0 - Added a simple tokenizer with PLUS and NUMBER
 
 v0.1.1 - Added more tokens and Left to Right expression evaluation, also added MINUS, MULT, DIV, and PRINT tokens
+
+v0.1.2 - Added arithmetic parser and evaluator

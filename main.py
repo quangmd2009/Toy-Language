@@ -1,24 +1,7 @@
-from enum import Enum,auto
+import parser
+from tokens import TokenType, Token
 
-class TokenType:
-    # Operations
-    PLUS = auto()
-    MINUS = auto()
-    MULT = auto()
-    DIV = auto()
-
-    # Commands
-    PRINT = auto()
-
-    # Datatypes
-    NUMBER = auto()
-
-class Token:
-    def __init__(self,type, value):
-        self.type = type
-        self.value = value
-
-code = "1*2+3-4/5"
+code = "1 + 2 * 3 + (1 + 2)"
 
 tokens = []
 
@@ -39,6 +22,10 @@ def tokenize():
                 type = TokenType.MULT
             if c == "/":
                 type = TokenType.DIV
+            if c == "(":
+                type = TokenType.LPAREN
+            if c == ")":
+                type = TokenType.RPAREN
             if c.isalpha():
                 temp += c
                 if i == len(program) - 1 or program[i + 1].isalpha() == False:
@@ -55,7 +42,7 @@ def tokenize():
                 type = None
                 temp = ""
 
-        elif type == TokenType.PLUS:
+        elif type == TokenType.PLUS:   
             tokens.append(Token(type,None))
             type = None
             temp = ""
@@ -80,39 +67,38 @@ def tokenize():
             type = None
             temp = ""
 
-def execute():
-    print(code)
-    temp = None
-    status = None
-    for t in tokens:
-        if t.type == TokenType.NUMBER:
-            if temp == None:
-                temp = t.value
-            elif status == "add":
-                temp += t.value
-                status = None
-            elif status == "minus":
-                temp -= t.value
-                status = None
-            elif status == "mult":
-                temp *= t.value
-                status = None
-            elif status == "div":
-                temp /= t.value
-                status = None
-        if t.type == TokenType.PLUS:
-            status = "add"
-        if t.type == TokenType.MINUS:
-            status = "minus"
-        if t.type == TokenType.MULT:
-            status = "mult"
-        if t.type == TokenType.DIV:
-            status = "div"
+        elif type == TokenType.LPAREN:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
 
-    print(temp)
+        elif type == TokenType.RPAREN:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
+
+def execute(node):
+    temp = node
+
+    if isinstance(temp, parser.operator_node):
+        if temp.op == TokenType.PLUS:
+            return execute(temp.l) + execute(temp.r)
+        elif temp.op == TokenType.MINUS:
+            return execute(temp.l) - execute(temp.r)
+        elif temp.op == TokenType.MULT:
+            return execute(temp.l) * execute(temp.r)
+        elif temp.op == TokenType.DIV:
+            return execute(temp.l) / execute(temp.r)
+    elif isinstance(temp, parser.number_node):
+        return temp.value
 
 
 tokenize()
 
-execute()
+root = parser.parse(tokens)
 
+parser.print_tree(root)
+
+print(code)
+print(execute(root))
