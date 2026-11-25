@@ -1,7 +1,7 @@
 import parser
 from tokens import TokenType, Token
 
-code = "1 + 2 * 3 + (1 + 2)"
+code = "print 1 + 2 * 3 + (1 + 2)"
 
 tokens = []
 
@@ -92,13 +92,15 @@ def execute(node):
             return execute(temp.l) / execute(temp.r)
     elif isinstance(temp, parser.number_node):
         return temp.value
+    elif isinstance(temp, parser.print_node):
+        expr = execute(temp.expr)
+        print(expr)
 
 
 tokenize()
 
-root = parser.parse(tokens)
+print("Code:\n" + code + "\n")
 
-parser.print_tree(root)
-
-print(code)
-print(execute(root))
+root, next_index = parser.parse_statements(0, tokens)
+print("Output:")
+execute(root)

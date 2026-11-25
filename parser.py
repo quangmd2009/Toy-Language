@@ -10,15 +10,15 @@ class number_node:
     def __init__(self, value):
         self.value = value
 
-def parse(tokens):
-    root = parse_addition(0, tokens)
+class print_node:
+    def __init__(self, expr):
+        self.expr = expr
+
+def parse_expressions(i, tokens):
+    root = parse_addition(i, tokens)
     if root[1] != len(tokens):
         raise Exception("Unexpected tokens at the end")
-    return root[0]
-
-
-
-
+    return (root[0], root[1])
 
 def parse_addition(i, tokens):
     left = parse_multiplication(i, tokens)
@@ -67,9 +67,15 @@ def parse_primary(i, tokens):
     else:
         raise Exception("Expected number or opening parenthesis")
 
-
-
-
+def parse_statements(i, tokens):
+    if i >= len(tokens):
+        raise Exception("Expected statement and found end of input")
+    t = tokens[i]
+    if t.type == TokenType.PRINT:
+        expr = parse_expressions(i + 1, tokens)
+        return (print_node(expr[0]), expr[1])
+    else:
+        raise Exception("Unexpected statement")
 
 def print_tree(node, prefix="", is_last=True, is_root=True):
     if isinstance(node, number_node):
