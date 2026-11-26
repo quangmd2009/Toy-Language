@@ -17,3 +17,5 @@ v0.6.0 - Added variable assignment and lookup
 v0.7.0 - Added comparison operators and Boolean results
 
 v0.8.0 - Added string and Boolean literals
+
+v0.8.1 - Refactored tokenizer into tokenizer.py
