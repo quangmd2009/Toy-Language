@@ -2,13 +2,16 @@ import parser
 from tokens import TokenType, Token
 
 code = """
-x = 5; print x;
-x = 5; y = 3; print x + y;
-x = 5; x = 8; print x;
-x = 2 + 3 * 4; print x;
-x = 5; x = x + 1; print x;
-x = 5; print (x + 1) * 2;
+print 1 + 2;
+print 1 < 2;
+print 2 < 1;
+print 2 <= 2;
+print 3 > 2;
+print 3 >= 4;
+print 1 + 2 < 2 * 2;
+x = 5; print x >= 5;
 """.strip()
+# True, False
 
 tokens = []
 
@@ -19,7 +22,9 @@ def tokenize():
     temp = ""
     type = None
 
-    for i, c in enumerate(program):
+    i = 0
+    while i < len(program):
+        c = program[i]
         if type == None:
             if c.isdigit():
                 type = TokenType.NUMBER
@@ -39,6 +44,18 @@ def tokenize():
                 type = TokenType.SEMICOLON
             if c == "=":
                 type = TokenType.ASSIGN
+            if c == "<":
+                if i < len(program) - 1 and program[i + 1] == "=":
+                    type = TokenType.LTE
+                    i += 1
+                else:
+                    type = TokenType.LT
+            if c == ">":
+                if i < len(program) - 1 and program[i + 1] == "=":
+                    type = TokenType.GTE
+                    i += 1
+                else:
+                    type = TokenType.GT
             if c.isalpha():
                 temp += c
                 if i == len(program) - 1 or program[i + 1].isalpha() == False:
@@ -108,6 +125,28 @@ def tokenize():
             type = None
             temp = ""
 
+        elif type == TokenType.LT:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
+        elif type == TokenType.GT:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
+        elif type == TokenType.LTE:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
+        elif type == TokenType.GTE:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
+        i += 1
+
 
 def execute(node):
     temp = node
@@ -121,6 +160,14 @@ def execute(node):
             return execute(temp.l) * execute(temp.r)
         elif temp.op == TokenType.DIV:
             return execute(temp.l) / execute(temp.r)
+        elif temp.op == TokenType.LT:
+            return execute(temp.l) < execute(temp.r)
+        elif temp.op == TokenType.GT:
+            return execute(temp.l) > execute(temp.r)
+        elif temp.op == TokenType.LTE:
+            return execute(temp.l) <= execute(temp.r)
+        elif temp.op == TokenType.GTE:
+            return execute(temp.l) >= execute(temp.r)
     elif isinstance(temp, parser.number_node):
         return temp.value
     elif isinstance(temp, parser.assignment_node):

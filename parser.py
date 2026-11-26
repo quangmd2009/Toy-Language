@@ -33,10 +33,33 @@ def parse_program(tokens):
     return statements
 
 def parse_expressions(i, tokens):
-    root = parse_addition(i, tokens)
+    root = parse_comparison(i, tokens)
     if tokens[root[1]].type != TokenType.SEMICOLON:
         raise Exception("Unexpected tokens at the end")
     return (root[0], root[1])
+
+def parse_comparison(i, tokens):
+    left = parse_addition(i, tokens)
+    i = left[1]
+    left_node = left[0]
+
+    if i < len(tokens) and tokens[i].type in (TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE):
+        op = tokens[i].type
+        i += 1
+
+        if i < len(tokens) and tokens[i].type == TokenType.SEMICOLON:
+            raise Exception("Expected expression after comparison operator")
+
+        right = parse_addition(i, tokens)
+        i = right[1]
+        right_node = right[0]
+        
+        if i < len(tokens) and tokens[i].type in (TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE):
+            raise Exception("Chained comparisons are not supported")
+        
+        left_node = operator_node(op, left_node, right_node)
+
+    return (left_node, i)
 
 def parse_addition(i, tokens):
     left = parse_multiplication(i, tokens)
@@ -84,6 +107,7 @@ def parse_primary(i, tokens):
         return (inner[0], i + 1)
     elif t.type == TokenType.IDENTIFIER:
         return (identifier_node(t.value), i + 1)
+    
     else:
         raise Exception("Expected number or opening parenthesis")
 

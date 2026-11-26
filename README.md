@@ -13,3 +13,5 @@ v0.4.0 - Added statement parser and printing
 v0.5.0 - Added semicolon enforcement and support for multiple print statements
 
 v0.6.0 - Added variable assignment and lookup
+
+v0.7.0 — Added comparison operators and Boolean results
