@@ -14,6 +14,15 @@ class print_node:
     def __init__(self, expr):
         self.expr = expr
 
+class identifier_node:
+    def __init__(self, name):
+        self.name = name
+
+class assignment_node:
+    def __init__(self, identifier, expr):
+        self.identifier = identifier
+        self.expr = expr
+
 def parse_program(tokens):
     cursor = 0
     statements = []
@@ -73,16 +82,26 @@ def parse_primary(i, tokens):
         if tokens[i].type != TokenType.RPAREN:
             raise Exception("Expected closing parenthesis")
         return (inner[0], i + 1)
+    elif t.type == TokenType.IDENTIFIER:
+        return (identifier_node(t.value), i + 1)
     else:
         raise Exception("Expected number or opening parenthesis")
 
 def parse_statements(i, tokens):
     if i >= len(tokens):
         raise Exception("Expected statement and found end of input")
+    
     t = tokens[i]
+
     if t.type == TokenType.PRINT:
         expr = parse_expressions(i + 1, tokens)
         return (print_node(expr[0]), expr[1])
+    elif t.type == TokenType.IDENTIFIER:
+        if i + 1 < len(tokens) and tokens[i + 1].type == TokenType.ASSIGN:
+            expr = parse_expressions(i + 2, tokens)
+            return (assignment_node(identifier_node(t.value), expr[0]), expr[1])
+        else:
+            raise Exception("Expected assignment operator after identifier")
     else:
         raise Exception("Unexpected statement")
 

@@ -11,3 +11,5 @@ v0.3.0 - Added arithmetic parser and evaluator
 v0.4.0 - Added statement parser and printing
 
 v0.5.0 - Added semicolon enforcement and support for multiple print statements
+
+v0.6.0 - Added variable assignment and lookup

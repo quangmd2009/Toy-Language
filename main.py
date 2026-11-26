@@ -2,11 +2,17 @@ import parser
 from tokens import TokenType, Token
 
 code = """
-print 1 + 2;
-print 3 * 4;
-"""
+x = 5; print x;
+x = 5; y = 3; print x + y;
+x = 5; x = 8; print x;
+x = 2 + 3 * 4; print x;
+x = 5; x = x + 1; print x;
+x = 5; print (x + 1) * 2;
+""".strip()
 
 tokens = []
+
+variable_table = {}
 
 def tokenize():
     program = list(code)
@@ -31,13 +37,16 @@ def tokenize():
                 type = TokenType.RPAREN
             if c == ";":
                 type = TokenType.SEMICOLON
+            if c == "=":
+                type = TokenType.ASSIGN
             if c.isalpha():
                 temp += c
                 if i == len(program) - 1 or program[i + 1].isalpha() == False:
                     if temp == "print":
                         type = TokenType.PRINT
                     else:
-                        raise Exception("Unknown command: " + temp)
+                        type = TokenType.IDENTIFIER
+
                     temp = ""
 
         if type == TokenType.NUMBER:
@@ -87,6 +96,18 @@ def tokenize():
             type = None
             temp = ""
 
+        elif type == TokenType.IDENTIFIER:
+            temp += c
+            if i == len(program) - 1 or program[i + 1].isalpha() == False:
+                tokens.append(Token(type,temp))
+                type = None
+                temp = ""
+
+        elif type == TokenType.ASSIGN:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
 
 def execute(node):
     temp = node
@@ -102,6 +123,14 @@ def execute(node):
             return execute(temp.l) / execute(temp.r)
     elif isinstance(temp, parser.number_node):
         return temp.value
+    elif isinstance(temp, parser.assignment_node):
+        value = execute(temp.expr)
+        variable_table[temp.identifier.name] = value
+    elif isinstance(temp, parser.identifier_node):
+        if temp.name in variable_table:
+            return variable_table[temp.name]
+        else:
+            raise Exception(f"Undefined variable: {temp.name}")
     elif isinstance(temp, parser.print_node):
         expr = execute(temp.expr)
         print(expr)

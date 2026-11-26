@@ -6,6 +6,8 @@ class TokenType(Enum):
     MINUS = auto()
     MULT = auto()
     DIV = auto()
+    
+    ASSIGN = auto()
 
     #Grouping
     LPAREN = auto()
@@ -17,6 +19,10 @@ class TokenType(Enum):
 
     # Datatypes
     NUMBER = auto()
+
+    # Identifiers
+    IDENTIFIER = auto()
+
 
 class Token:
     def __init__(self,type, value):
