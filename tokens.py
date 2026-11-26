@@ -12,6 +12,10 @@ class TokenType(Enum):
     #Grouping
     LPAREN = auto()
     RPAREN = auto()
+    
+    LBRACE = auto()
+    RBRACE = auto()
+
     SEMICOLON = auto()
 
     # Logic

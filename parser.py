@@ -31,6 +31,12 @@ class boolean_node:
     def __init__(self, value):
         self.value = value
 
+class if_node:
+    def __init__(self, condition, body, else_body):
+        self.condition = condition
+        self.body = body
+        self.else_body = else_body
+
 def parse_program(tokens):
     cursor = 0
     statements = []
@@ -42,6 +48,7 @@ def parse_program(tokens):
 
 def parse_expressions(i, tokens):
     root = parse_comparison(i, tokens)
+
     if tokens[root[1]].type != TokenType.SEMICOLON:
         raise Exception("Unexpected tokens at the end")
     return (root[0], root[1])
@@ -124,6 +131,54 @@ def parse_primary(i, tokens):
     else:
         raise Exception("Expected expression or opening parenthesis")
 
+def parse_if(i, tokens):
+    if i >= len(tokens):
+        raise Exception("Expected statement and found end of input")
+
+    t = tokens[i]
+
+    if t.type == TokenType.IF:
+        cursor = i + 1
+        condition, cursor = parse_comparison(cursor, tokens)
+
+        if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
+            raise Exception("Expected opening brace after if condition")
+
+        cursor += 1
+        body = []
+        while cursor < len(tokens) and tokens[cursor].type != TokenType.RBRACE:
+            statement = parse_statements(cursor, tokens)
+            body.append(statement[0])
+            cursor = statement[1] + 1
+
+        if cursor >= len(tokens):
+            raise Exception("Expected closing brace after if body")
+
+        end_of_if = cursor
+
+        cursor += 1
+
+        if cursor < len(tokens) and tokens[cursor].type == TokenType.ELSE:
+            else_body = []
+            cursor += 1
+            
+            if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
+                raise Exception("Expected opening brace after else")
+            
+            cursor += 1
+            
+            while cursor < len(tokens) and tokens[cursor].type != TokenType.RBRACE:
+                statement = parse_statements(cursor, tokens)
+                else_body.append(statement[0])
+                cursor = statement[1] + 1
+            
+            if cursor >= len(tokens):
+                raise Exception("Expected closing brace after else body")
+
+            return (if_node(condition, body, else_body), cursor)
+
+        return (if_node(condition, body, None), end_of_if)
+
 def parse_statements(i, tokens):
     if i >= len(tokens):
         raise Exception("Expected statement and found end of input")
@@ -133,6 +188,8 @@ def parse_statements(i, tokens):
     if t.type == TokenType.PRINT:
         expr = parse_expressions(i + 1, tokens)
         return (print_node(expr[0]), expr[1])
+    elif t.type == TokenType.IF:
+            return parse_if(i, tokens)
     elif t.type == TokenType.IDENTIFIER:
         if i + 1 < len(tokens) and tokens[i + 1].type == TokenType.ASSIGN:
             expr = parse_expressions(i + 2, tokens)

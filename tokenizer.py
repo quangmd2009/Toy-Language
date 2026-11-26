@@ -29,6 +29,10 @@ def tokenize(code):
                 type = TokenType.SEMICOLON
             if c == "=":
                 type = TokenType.ASSIGN
+            if c == "{":
+                type = TokenType.LBRACE
+            if c == "}":
+                type = TokenType.RBRACE
             if c == "<":
                 if i < len(program) - 1 and program[i + 1] == "=":
                     type = TokenType.LTE
@@ -62,6 +66,10 @@ def tokenize(code):
                         type = TokenType.FALSE
                     elif temp == "print":
                         type = TokenType.PRINT
+                    elif temp == "if":
+                        type = TokenType.IF
+                    elif temp == "else":
+                        type = TokenType.ELSE
                     else:
                         type = TokenType.IDENTIFIER
 
@@ -153,6 +161,26 @@ def tokenize(code):
 
         elif type == TokenType.FALSE:
             tokens.append(Token(type,False))
+            type = None
+            temp = ""
+
+        elif type == TokenType.IF:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
+        elif type == TokenType.ELSE:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+        
+        elif type == TokenType.LBRACE:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
+        elif type == TokenType.RBRACE:
+            tokens.append(Token(type,None))
             type = None
             temp = ""
 
