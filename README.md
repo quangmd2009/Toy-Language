@@ -21,3 +21,5 @@ v0.8.0 - Added string and Boolean literals
 v0.8.1 - Refactored tokenizer into tokenizer.py
 
 v0.9.0 - Added if-else statements
+
+v0.10.0 - Added while loop statements

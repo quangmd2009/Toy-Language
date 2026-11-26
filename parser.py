@@ -37,6 +37,11 @@ class if_node:
         self.body = body
         self.else_body = else_body
 
+class while_node:
+    def __init__(self, condition, body):
+        self.condition = condition
+        self.body = body
+
 def parse_program(tokens):
     cursor = 0
     statements = []
@@ -179,6 +184,31 @@ def parse_if(i, tokens):
 
         return (if_node(condition, body, None), end_of_if)
 
+def parse_while(i, tokens):
+    if i >= len(tokens):
+        raise Exception("Expected statement and found end of input")
+
+    t = tokens[i]
+
+    if t.type == TokenType.WHILE:
+        cursor = i + 1
+        condition, cursor = parse_comparison(cursor, tokens)
+
+        if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
+            raise Exception("Expected opening brace after while condition")
+
+        cursor += 1
+        body = []
+        while cursor < len(tokens) and tokens[cursor].type != TokenType.RBRACE:
+            statement = parse_statements(cursor, tokens)
+            body.append(statement[0])
+            cursor = statement[1] + 1
+
+        if cursor >= len(tokens):
+            raise Exception("Expected closing brace after while body")
+
+        return (while_node(condition, body), cursor)
+
 def parse_statements(i, tokens):
     if i >= len(tokens):
         raise Exception("Expected statement and found end of input")
@@ -189,7 +219,9 @@ def parse_statements(i, tokens):
         expr = parse_expressions(i + 1, tokens)
         return (print_node(expr[0]), expr[1])
     elif t.type == TokenType.IF:
-            return parse_if(i, tokens)
+        return parse_if(i, tokens)
+    elif t.type == TokenType.WHILE:
+        return parse_while(i, tokens)
     elif t.type == TokenType.IDENTIFIER:
         if i + 1 < len(tokens) and tokens[i + 1].type == TokenType.ASSIGN:
             expr = parse_expressions(i + 2, tokens)

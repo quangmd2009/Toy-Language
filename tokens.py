@@ -12,7 +12,7 @@ class TokenType(Enum):
     #Grouping
     LPAREN = auto()
     RPAREN = auto()
-    
+
     LBRACE = auto()
     RBRACE = auto()
 
@@ -39,6 +39,9 @@ class TokenType(Enum):
 
     # Identifiers
     IDENTIFIER = auto()
+
+    # Loops
+    WHILE = auto()
 
 
 class Token:
