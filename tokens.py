@@ -20,11 +20,18 @@ class TokenType(Enum):
     LTE = auto()
     GTE = auto()
 
+    IF = auto()
+    ELSE = auto()
+    ELIF = auto()
+
     # Commands
     PRINT = auto()
 
     # Datatypes
     NUMBER = auto()
+    STRING = auto()
+    TRUE = auto()
+    FALSE = auto()
 
     # Identifiers
     IDENTIFIER = auto()

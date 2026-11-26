@@ -2,16 +2,11 @@ import parser
 from tokens import TokenType, Token
 
 code = """
-print 1 + 2;
-print 1 < 2;
-print 2 < 1;
-print 2 <= 2;
-print 3 > 2;
-print 3 >= 4;
-print 1 + 2 < 2 * 2;
-x = 5; print x >= 5;
+print "string";
+print True;
+print "False";
 """.strip()
-# True, False
+
 
 tokens = []
 
@@ -56,10 +51,26 @@ def tokenize():
                     i += 1
                 else:
                     type = TokenType.GT
+            if c == '"':
+                type = TokenType.STRING
+                i += 1
+                while i < len(program) and program[i] != '"':
+                    temp += program[i]
+                    i += 1
+                if i >= len(program):
+                    raise Exception("Unterminated string literal")
+                
+                tokens.append(Token(type,temp))
+                type = None
+                temp = ""
             if c.isalpha():
                 temp += c
                 if i == len(program) - 1 or program[i + 1].isalpha() == False:
-                    if temp == "print":
+                    if temp == "True":
+                        type = TokenType.TRUE
+                    elif temp == "False":
+                        type = TokenType.FALSE
+                    elif temp == "print":
                         type = TokenType.PRINT
                     else:
                         type = TokenType.IDENTIFIER
@@ -145,6 +156,16 @@ def tokenize():
             type = None
             temp = ""
 
+        elif type == TokenType.TRUE:
+            tokens.append(Token(type,True))
+            type = None
+            temp = ""
+
+        elif type == TokenType.FALSE:
+            tokens.append(Token(type,False))
+            type = None
+            temp = ""
+
         i += 1
 
 
@@ -170,6 +191,8 @@ def execute(node):
             return execute(temp.l) >= execute(temp.r)
     elif isinstance(temp, parser.number_node):
         return temp.value
+    elif isinstance(temp, parser.string_node):
+        return temp.value
     elif isinstance(temp, parser.assignment_node):
         value = execute(temp.expr)
         variable_table[temp.identifier.name] = value
@@ -178,6 +201,8 @@ def execute(node):
             return variable_table[temp.name]
         else:
             raise Exception(f"Undefined variable: {temp.name}")
+    elif isinstance(temp, parser.boolean_node):
+        return temp.value
     elif isinstance(temp, parser.print_node):
         expr = execute(temp.expr)
         print(expr)
@@ -190,6 +215,11 @@ print("Code:\n" + code + "\n")
 root = parser.parse_program(tokens)
 
 print("Output:")
+
+print("Tokens:")
+
+#for token in tokens:
+#    print(f"{token.type}({token.value})")
 
 for statement in root:
     execute(statement)

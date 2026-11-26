@@ -23,6 +23,14 @@ class assignment_node:
         self.identifier = identifier
         self.expr = expr
 
+class string_node:
+    def __init__(self, value):
+        self.value = value
+
+class boolean_node:
+    def __init__(self, value):
+        self.value = value
+
 def parse_program(tokens):
     cursor = 0
     statements = []
@@ -92,24 +100,29 @@ def parse_multiplication(i, tokens):
     return (left_node, i)
 
 def parse_primary(i, tokens):
-    t = tokens[i]
-    
-    if i >= len(tokens):
-        raise Exception("Expected number and found end of input")
+    if i < len(tokens):
+        t = tokens[i]
+    elif i >= len(tokens):
+        raise Exception("Expected expression and found end of input")
 
     if t.type == TokenType.NUMBER:
         return (number_node(t.value), i + 1)
     elif t.type == TokenType.LPAREN:
-        inner = parse_addition(i + 1, tokens)
+        inner = parse_comparison(i + 1, tokens)
         i = inner[1]
         if tokens[i].type != TokenType.RPAREN:
             raise Exception("Expected closing parenthesis")
         return (inner[0], i + 1)
     elif t.type == TokenType.IDENTIFIER:
         return (identifier_node(t.value), i + 1)
-    
+    elif t.type == TokenType.STRING:
+        return (string_node(t.value), i + 1)
+    elif t.type == TokenType.TRUE:
+        return (boolean_node(True), i + 1)
+    elif t.type == TokenType.FALSE:
+        return (boolean_node(False), i + 1)
     else:
-        raise Exception("Expected number or opening parenthesis")
+        raise Exception("Expected expression or opening parenthesis")
 
 def parse_statements(i, tokens):
     if i >= len(tokens):
