@@ -10,6 +10,7 @@ class TokenType(Enum):
     #Grouping
     LPAREN = auto()
     RPAREN = auto()
+    SEMICOLON = auto()
 
     # Commands
     PRINT = auto()

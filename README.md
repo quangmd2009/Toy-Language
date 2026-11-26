@@ -4,8 +4,10 @@ Dinky is a toy language for my Deadline.exe game, where you solve coding problem
 VERSIONS
 v0.1.0 - Added a simple tokenizer with PLUS and NUMBER
 
-v0.1.1 - Added more tokens and Left to Right expression evaluation, also added MINUS, MULT, DIV, and PRINT tokens
+v0.2.0 - Added more tokens and Left to Right expression evaluation, also added MINUS, MULT, DIV, and PRINT tokens
 
-v0.1.2 - Added arithmetic parser and evaluator
+v0.3.0 - Added arithmetic parser and evaluator
 
-v0.1.3 - Added statement parser and printing
+v0.4.0 - Added statement parser and printing
+
+v0.5.0 - Added semicolon enforcement and support for multiple print statements

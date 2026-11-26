@@ -14,9 +14,18 @@ class print_node:
     def __init__(self, expr):
         self.expr = expr
 
+def parse_program(tokens):
+    cursor = 0
+    statements = []
+    while cursor < len(tokens):
+        statement = parse_statements(cursor, tokens)
+        statements.append(statement[0])
+        cursor = statement[1] + 1
+    return statements
+
 def parse_expressions(i, tokens):
     root = parse_addition(i, tokens)
-    if root[1] != len(tokens):
+    if tokens[root[1]].type != TokenType.SEMICOLON:
         raise Exception("Unexpected tokens at the end")
     return (root[0], root[1])
 

@@ -1,7 +1,10 @@
 import parser
 from tokens import TokenType, Token
 
-code = "print 1 + 2 * 3 + (1 + 2)"
+code = """
+print 1 + 2;
+print 3 * 4;
+"""
 
 tokens = []
 
@@ -26,6 +29,8 @@ def tokenize():
                 type = TokenType.LPAREN
             if c == ")":
                 type = TokenType.RPAREN
+            if c == ";":
+                type = TokenType.SEMICOLON
             if c.isalpha():
                 temp += c
                 if i == len(program) - 1 or program[i + 1].isalpha() == False:
@@ -77,6 +82,11 @@ def tokenize():
             type = None
             temp = ""
 
+        elif type == TokenType.SEMICOLON:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
 
 def execute(node):
     temp = node
@@ -101,6 +111,9 @@ tokenize()
 
 print("Code:\n" + code + "\n")
 
-root, next_index = parser.parse_statements(0, tokens)
+root = parser.parse_program(tokens)
+
 print("Output:")
-execute(root)
+
+for statement in root:
+    execute(statement)
