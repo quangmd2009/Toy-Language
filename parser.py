@@ -42,6 +42,15 @@ class while_node:
         self.condition = condition
         self.body = body
 
+class function_node:
+    def __init__(self, name, body):
+        self.name = name
+        self.body = body
+
+class function_call_node:
+    def __init__(self, name):
+        self.name = name
+
 def parse_program(tokens):
     cursor = 0
     statements = []
@@ -209,10 +218,75 @@ def parse_while(i, tokens):
 
         return (while_node(condition, body), cursor)
 
-def parse_statements(i, tokens):
+def parse_function(i, tokens):
+    if i >= len(tokens):
+        raise Exception("Expected statement and found end of input")
+
+    t = tokens[i]
+    name = None
+
+    if t.type == TokenType.FUNCTION:
+        cursor = i + 1
+        if cursor < len(tokens) and tokens[cursor].type == TokenType.IDENTIFIER:
+            name = tokens[cursor].value
+            cursor += 1
+            if cursor < len(tokens) and tokens[cursor].type == TokenType.LPAREN:
+                # Add parameter list handling here
+                cursor += 1
+                if cursor < len(tokens) and tokens[cursor].type == TokenType.RPAREN:
+                    cursor+=1
+                else:
+                    raise Exception("Expected closing parenthesis after parameter list")
+            else:
+                raise Exception("Expected opening parenthesis after function declaration")
+
+        else:
+            raise Exception("Expected identifier after function keyword")
+
+        if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
+            raise Exception("Expected opening brace after function declaration")
+
+        cursor += 1
+        body = []
+        while cursor < len(tokens) and tokens[cursor].type != TokenType.RBRACE:
+            statement = parse_statements(cursor, tokens)
+            body.append(statement[0])
+            cursor = statement[1] + 1
+
+        if cursor >= len(tokens):
+            raise Exception("Expected closing brace after function body")
+
+        return (function_node(name,body), cursor)
+
+def parse_function_call(i, tokens):
     if i >= len(tokens):
         raise Exception("Expected statement and found end of input")
     
+    t = tokens[i]
+
+    cursor = i + 1
+    if t.type == TokenType.IDENTIFIER:
+        if cursor < len(tokens) and tokens[cursor].type == TokenType.LPAREN:
+            # Add argument list handling here
+            cursor += 1
+            if cursor < len(tokens) and tokens[cursor].type == TokenType.RPAREN:
+                cursor += 1
+                if cursor < len(tokens) and tokens[cursor].type == TokenType.SEMICOLON:
+                    pass
+                else:
+                    raise Exception("Unexpected tokens at the end")
+            else:
+                raise Exception("Expected closing parenthesis after function call")
+        else:
+            raise Exception("Expected opening parenthesis before argument list")
+                
+    else:
+        raise Exception("Expected function call")
+
+    return (function_call_node(t.value), cursor)
+
+
+def parse_statements(i, tokens):
     t = tokens[i]
 
     if t.type == TokenType.PRINT:
@@ -222,10 +296,15 @@ def parse_statements(i, tokens):
         return parse_if(i, tokens)
     elif t.type == TokenType.WHILE:
         return parse_while(i, tokens)
+    elif t.type == TokenType.FUNCTION:
+        return parse_function(i, tokens)
     elif t.type == TokenType.IDENTIFIER:
         if i + 1 < len(tokens) and tokens[i + 1].type == TokenType.ASSIGN:
             expr = parse_expressions(i + 2, tokens)
             return (assignment_node(identifier_node(t.value), expr[0]), expr[1])
+        elif i + 1 < len(tokens) and tokens[i + 1].type == TokenType.LPAREN:
+            function = parse_function_call(i, tokens)
+            return (function_call_node(t.value),function[1])
         else:
             raise Exception("Expected assignment operator after identifier")
     else:

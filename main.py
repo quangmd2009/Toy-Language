@@ -5,10 +5,15 @@ from tokenizer import tokenize, tokens
 code = """
 print "Start";
 
+function myFunction() {
+    print "My function";
+}
+
 i = 0;
-while i <= 10
+while i < 5
 {
     print i;
+    myFunction();
     i = i + 1;
 }
 
@@ -17,6 +22,7 @@ print "End";
 
 
 variable_table = {}
+function_table = {}
 
 def execute(node):
     temp = node
@@ -64,6 +70,14 @@ def execute(node):
         while execute(temp.condition):
             for node in temp.body:
                 execute(node)
+    elif isinstance(temp, parser.function_node):
+        function_table[temp.name] = temp
+    elif isinstance(temp, parser.function_call_node):
+        if temp.name in function_table:
+            for node in function_table[temp.name].body:
+                execute(node)
+        else:
+            raise Exception(f"Undefined function: {temp.name}")
     elif isinstance(temp, parser.print_node):
         expr = execute(temp.expr)
         print(expr)

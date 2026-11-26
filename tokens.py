@@ -30,6 +30,7 @@ class TokenType(Enum):
 
     # Commands
     PRINT = auto()
+    FUNCTION = auto()
 
     # Datatypes
     NUMBER = auto()

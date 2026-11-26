@@ -23,3 +23,5 @@ v0.8.1 - Refactored tokenizer into tokenizer.py
 v0.9.0 - Added if-else statements
 
 v0.10.0 - Added while loop statements
+
+v0.11.0 - Added function definitions and calls without parameters

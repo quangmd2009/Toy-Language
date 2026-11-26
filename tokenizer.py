@@ -72,6 +72,8 @@ def tokenize(code):
                         type = TokenType.ELSE
                     elif temp == "while":
                         type = TokenType.WHILE
+                    elif temp == "function":
+                        type = TokenType.FUNCTION
                     else:
                         type = TokenType.IDENTIFIER
 
@@ -187,6 +189,11 @@ def tokenize(code):
             temp = ""
 
         elif type == TokenType.RBRACE:
+            tokens.append(Token(type,None))
+            type = None
+            temp = ""
+
+        elif type == TokenType.FUNCTION:
             tokens.append(Token(type,None))
             type = None
             temp = ""
