@@ -25,3 +25,7 @@ v0.9.0 - Added if-else statements
 v0.10.0 - Added while loop statements
 
 v0.11.0 - Added function definitions and calls without parameters
+
+v0.12.0 - Added parameters and arguments to functions
+ - Noticed bug in unary minus
+ - Noticed bug in tokenizing identifiers with numbers

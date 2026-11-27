@@ -27,6 +27,8 @@ def tokenize(code):
                 type = TokenType.RPAREN
             if c == ";":
                 type = TokenType.SEMICOLON
+            if c == ",":
+                type = TokenType.COMMA
             if c == "=":
                 type = TokenType.ASSIGN
             if c == "{":
@@ -77,7 +79,6 @@ def tokenize(code):
                     else:
                         type = TokenType.IDENTIFIER
 
-                    temp = ""
 
         if type == TokenType.NUMBER:
             temp += c
@@ -127,7 +128,6 @@ def tokenize(code):
             temp = ""
 
         elif type == TokenType.IDENTIFIER:
-            temp += c
             if i == len(program) - 1 or program[i + 1].isalpha() == False:
                 tokens.append(Token(type,temp))
                 type = None
@@ -192,6 +192,11 @@ def tokenize(code):
             tokens.append(Token(type,None))
             type = None
             temp = ""
+
+        elif type == TokenType.COMMA:
+                    tokens.append(Token(type,None))
+                    type = None
+                    temp = ""
 
         elif type == TokenType.FUNCTION:
             tokens.append(Token(type,None))

@@ -3,21 +3,22 @@ from tokens import TokenType, Token
 from tokenizer import tokenize, tokens
 
 code = """
-print "Start";
+function fibonacci(n) {
+    a = 0;
+    b = 1;
+    i = 0;
 
-function myFunction() {
-    print "My function";
+    while i < n {
+        print a;
+        next = a + b;
+        a = b;
+        b = next;
+        i = i + 1;
+    }
 }
 
-i = 0;
-while i < 5
-{
-    print i;
-    myFunction();
-    i = i + 1;
-}
+fibonacci(8);
 
-print "End";
 """.strip()
 
 
@@ -25,6 +26,7 @@ variable_table = {}
 function_table = {}
 
 def execute(node):
+    global variable_table
     temp = node
 
     if isinstance(temp, parser.operator_node):
@@ -71,11 +73,26 @@ def execute(node):
             for node in temp.body:
                 execute(node)
     elif isinstance(temp, parser.function_node):
-        function_table[temp.name] = temp
+        function_table[temp.name] = (temp,temp.parameters)
     elif isinstance(temp, parser.function_call_node):
         if temp.name in function_table:
-            for node in function_table[temp.name].body:
-                execute(node)
+            if len(temp.arguments) == len(function_table[temp.name][1]):
+                function = function_table[temp.name][0]
+
+                argument_variables = [execute(arg) for arg in temp.arguments]
+                caller_variables = variable_table
+                variable_table = caller_variables.copy()
+
+                try:
+                    for parameter, value in zip(function.parameters, argument_variables):
+                        variable_table[parameter.name] = value
+                        
+                    for node in function.body:
+                        execute(node)
+                finally:
+                    variable_table = caller_variables
+            else:
+                raise Exception(f"Argument parameter mismatch")
         else:
             raise Exception(f"Undefined function: {temp.name}")
     elif isinstance(temp, parser.print_node):
@@ -85,7 +102,7 @@ def execute(node):
 
 tokenize(code)
 
-print("Code:\n" + code + "\n")
+#print("Code:\n" + code + "\n")
 
 root = parser.parse_program(tokens)
 
@@ -93,6 +110,8 @@ root = parser.parse_program(tokens)
 
 #for token in tokens:
 #    print(f"{token.type}({token.value})")
+
+#parser.print_tree(root)
 
 print("Output:")
 

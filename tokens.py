@@ -16,6 +16,7 @@ class TokenType(Enum):
     LBRACE = auto()
     RBRACE = auto()
 
+    COMMA = auto()
     SEMICOLON = auto()
 
     # Logic
