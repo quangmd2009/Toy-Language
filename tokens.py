@@ -24,6 +24,8 @@ class TokenType(Enum):
     GT = auto()
     LTE = auto()
     GTE = auto()
+    EQUALS_EQUALS = auto()
+    NOT_EQUALS = auto()
 
     IF = auto()
     ELSE = auto()
