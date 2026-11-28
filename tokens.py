@@ -20,6 +20,9 @@ class TokenType(Enum):
     SEMICOLON = auto()
 
     # Logic
+    NOT = auto()
+    AND = auto()
+    OR = auto()
     LT = auto()
     GT = auto()
     LTE = auto()

@@ -33,3 +33,7 @@ v0.12.0 - Added parameters and arguments to functions
 v0.12.1 - Recoded tokenizer, fixed bug II
 
 v0.13.0 - Fixed bug I, added == and !=
+
+v0.14.0 - Added logical operators with correct precedence
+
+(You dont know how tired I am)

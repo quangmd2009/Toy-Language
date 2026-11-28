@@ -68,7 +68,7 @@ def parse_program(tokens):
     return statements
 
 def parse_expressions(i, tokens):
-    return parse_comparison(i, tokens)
+    return parse_or(i, tokens)
 
 def parse_comparison(i, tokens):
     left = parse_addition(i, tokens)
@@ -157,8 +157,47 @@ def parse_unary(i, tokens):
     if t.type == TokenType.MINUS:
         result = parse_unary(i + 1, tokens)
         return (unary_operator_node(t.type, result[0]), result[1])
-
+    elif t.type == TokenType.NOT:
+        result = parse_unary(i + 1, tokens)
+        return (unary_operator_node(t.type, result[0]), result[1])
+    
     return parse_primary(i, tokens)
+
+def parse_and(i, tokens):
+    left = parse_comparison(i, tokens)
+    i = left[1]
+    left_node = left[0]
+
+    while i < len(tokens) and tokens[i].type == TokenType.AND:
+        op = tokens[i].type
+        i += 1
+
+        right = parse_comparison(i, tokens)
+        i = right[1]
+        right_node = right[0]
+        
+        left_node = operator_node(op, left_node, right_node)
+
+    return (left_node,i)
+
+
+def parse_or(i, tokens):
+    left = parse_and(i, tokens)
+    i = left[1]
+    left_node = left[0]
+
+    while i < len(tokens) and tokens[i].type == TokenType.OR:
+        op = tokens[i].type
+        i += 1
+
+        right = parse_and(i, tokens)
+        i = right[1]
+        right_node = right[0]
+        
+        left_node = operator_node(op, left_node, right_node)
+
+    return (left_node, i)
+
 
 def parse_if(i, tokens):
     if i >= len(tokens):
@@ -168,7 +207,7 @@ def parse_if(i, tokens):
 
     if t.type == TokenType.IF:
         cursor = i + 1
-        condition, cursor = parse_comparison(cursor, tokens)
+        condition, cursor = parse_expressions(cursor, tokens)
 
         if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
             raise Exception("Expected opening brace after if condition")
@@ -216,7 +255,7 @@ def parse_while(i, tokens):
 
     if t.type == TokenType.WHILE:
         cursor = i + 1
-        condition, cursor = parse_comparison(cursor, tokens)
+        condition, cursor = parse_expressions(cursor, tokens)
 
         if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
             raise Exception("Expected opening brace after while condition")

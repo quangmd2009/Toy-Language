@@ -16,6 +16,9 @@ def tokenize(code):
         "else": (TokenType.ELSE, None),
         "while": (TokenType.WHILE, None),
         "function": (TokenType.FUNCTION, None),
+        "not": (TokenType.NOT, None),
+        "and": (TokenType.AND, None),
+        "or": (TokenType.OR, None),
     }
 
     operators_1 = {
@@ -107,6 +110,7 @@ def tokenize(code):
             tokens.append(Token(TokenType.STRING,temp))
             i += 1
             continue
+
 
         # Two character operators
         if i + 1 < len(program):

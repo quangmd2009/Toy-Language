@@ -3,12 +3,67 @@ from tokens import TokenType, Token
 from tokenizer import tokenize, tokens
 
 code = """
-i = 1;
 
-if 1 != 1
-{
-    print True;
+print "=== DINKY TEST ===";
+
+x = 10;
+y = 5;
+
+print "Arithmetic:";
+print x + y;
+print x - y;
+print x * y;
+print x / y;
+
+print "Comparisons:";
+print x == y;
+print x != y;
+print x > y;
+print x < y;
+print x >= y;
+print x <= y;
+
+print "Unary:";
+print -x;
+print not True;
+print not False;
+print not -5;
+print not not True;
+
+print "Logic:";
+print True and True;
+print True and False;
+print False or True;
+print False or False;
+print True or False and False;
+
+print "Conditionals:";
+
+if x > y and True {
+    print "Correct";
+} else {
+    print "Incorrect";
 }
+
+print "Loops:";
+
+counter = 0;
+
+while counter < 5 {
+    print counter;
+    counter = counter + 1;
+}
+
+print "Functions:";
+
+function add(a, b) {
+    print a + b;
+}
+
+add(15, 25);
+add(x, y);
+
+print "=== COMPLETE ===";
 """.strip()
 
 
@@ -20,6 +75,8 @@ def execute(node):
     temp = node
 
     if isinstance(temp, parser.unary_operator_node):
+        if temp.op == TokenType.NOT:
+            return not execute(temp.operand)
         return -1 * execute(temp.operand)
     if isinstance(temp, parser.operator_node):
         if temp.op == TokenType.PLUS:
@@ -42,6 +99,10 @@ def execute(node):
             return execute(temp.l) == execute(temp.r)
         elif temp.op == TokenType.NOT_EQUALS:
             return execute(temp.l) != execute(temp.r)
+        elif temp.op == TokenType.AND:
+            return execute(temp.l) and execute(temp.r)
+        elif temp.op == TokenType.OR:
+            return execute(temp.l) or execute(temp.r)
     elif isinstance(temp, parser.number_node):
         return temp.value
     elif isinstance(temp, parser.string_node):
