@@ -1,5 +1,10 @@
 from tokens import TokenType, Token
 
+class unary_operator_node:
+    def __init__(self,op, operand):
+        self.op = op
+        self.operand = operand
+
 class operator_node:
     def __init__(self,op, l, r):
         self.op = op
@@ -70,7 +75,7 @@ def parse_comparison(i, tokens):
     i = left[1]
     left_node = left[0]
 
-    if i < len(tokens) and tokens[i].type in (TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE):
+    if i < len(tokens) and tokens[i].type in (TokenType.EQUALS_EQUALS, TokenType.NOT_EQUALS, TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE):
         op = tokens[i].type
         i += 1
 
@@ -81,7 +86,7 @@ def parse_comparison(i, tokens):
         i = right[1]
         right_node = right[0]
         
-        if i < len(tokens) and tokens[i].type in (TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE):
+        if i < len(tokens) and tokens[i].type in (TokenType.EQUALS_EQUALS, TokenType.NOT_EQUALS, TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE):
             raise Exception("Chained comparisons are not supported")
         
         left_node = operator_node(op, left_node, right_node)
@@ -104,14 +109,14 @@ def parse_addition(i, tokens):
     return (left_node, i)
 
 def parse_multiplication(i, tokens):
-    left = parse_primary(i, tokens)
+    left = parse_unary(i, tokens)
     i = left[1]
     left_node = left[0]
 
     while i < len(tokens) and tokens[i].type in (TokenType.MULT, TokenType.DIV):
         op = tokens[i].type
         i += 1
-        right = parse_primary(i, tokens)
+        right = parse_unary(i, tokens)
         i = right[1]
         right_node = right[0]
         left_node = operator_node(op, left_node, right_node)
@@ -142,6 +147,18 @@ def parse_primary(i, tokens):
         return (boolean_node(False), i + 1)
     else:
         raise Exception("Expected expression or opening parenthesis")
+
+def parse_unary(i, tokens):
+    if i >= len(tokens):
+        raise Exception("Expected statement and found end of input")
+    
+    t = tokens[i]
+
+    if t.type == TokenType.MINUS:
+        result = parse_unary(i + 1, tokens)
+        return (unary_operator_node(t.type, result[0]), result[1])
+
+    return parse_primary(i, tokens)
 
 def parse_if(i, tokens):
     if i >= len(tokens):
@@ -331,82 +348,3 @@ def parse_statements(i, tokens):
             raise Exception("Expected assignment operator after identifier")
     else:
         raise Exception("Unexpected statement")
-
-
-
-def print_tree(node, prefix="", is_last=True, is_root=True):
-    if isinstance(node, number_node):
-        label = str(node.value)
-        children = []
-
-    elif isinstance(node, string_node):
-        label = repr(node.value)
-        children = []
-
-    elif isinstance(node, boolean_node):
-        label = str(node.value)
-        children = []
-
-    elif isinstance(node, identifier_node):
-        label = f"IDENTIFIER {node.name}"
-        children = []
-
-    elif isinstance(node, operator_node):
-        op = node.op.type if isinstance(node.op, Token) else node.op
-        label = op.name if hasattr(op, "name") else str(op)
-        children = [("left", node.l), ("right", node.r)]
-
-    elif isinstance(node, print_node):
-        label = "PRINT"
-        children = [("expression", node.expr)]
-
-    elif isinstance(node, assignment_node):
-        label = "ASSIGN"
-        children = [("variable", node.identifier), ("value", node.expr)]
-
-    elif isinstance(node, if_node):
-        label = "IF"
-        children = [("condition", node.condition)]
-        children += [(f"body[{i}]", stmt) for i, stmt in enumerate(node.body)]
-        children += [(f"else[{i}]", stmt) for i, stmt in enumerate(node.else_body)]
-
-    elif isinstance(node, while_node):
-        label = "WHILE"
-        children = [("condition", node.condition)]
-        children += [(f"body[{i}]", stmt) for i, stmt in enumerate(node.body)]
-
-    elif isinstance(node, function_node):
-        label = f"FUNCTION {node.name}"
-        children = [(f"parameter[{i}]", p) for i, p in enumerate(node.parameters)]
-        children += [(f"body[{i}]", stmt) for i, stmt in enumerate(node.body)]
-
-    elif isinstance(node, function_call_node):
-        label = f"CALL {node.name}"
-        children = [(f"argument[{i}]", arg) for i, arg in enumerate(node.arguments)]
-
-    else:
-        label = str(node)
-        children = []
-
-    if is_root:
-        print(label)
-    else:
-        branch = "└── " if is_last else "├── "
-        print(prefix + branch + label)
-
-    child_prefix = prefix if is_root else prefix + (
-        "    " if is_last else "│   "
-    )
-
-    for i, (child_label, child_node) in enumerate(children):
-        is_last_child = i == len(children) - 1
-
-        if is_root:
-            branch = "└── " if is_last_child else "├── "
-            print(child_prefix + branch + child_label)
-        else:
-            branch = "└── " if is_last_child else "├── "
-            print(child_prefix + branch + child_label)
-
-        next_prefix = child_prefix + ("    " if is_last_child else "│   ")
-        print_tree(child_node, next_prefix, True, True)

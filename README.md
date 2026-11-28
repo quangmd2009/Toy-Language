@@ -31,3 +31,5 @@ v0.12.0 - Added parameters and arguments to functions
  - Noticed bug in tokenizing identifiers with numbers
 
 v0.12.1 - Recoded tokenizer, fixed bug II
+
+v0.13.0 - Fixed bug I, added == and !=

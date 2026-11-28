@@ -74,7 +74,6 @@ def tokenize(code):
                 tokens.append(Token(TokenType.NUMBER,float(temp)))
             else:
                 tokens.append(Token(TokenType.NUMBER,int(temp)))
-            
             continue
 
         # Keywords and Identifiers
@@ -91,7 +90,6 @@ def tokenize(code):
                 tokens.append(Token(token_type,value))
             else:
                 tokens.append(Token(TokenType.IDENTIFIER,temp))
-
             continue
 
         # Strings
@@ -108,7 +106,6 @@ def tokenize(code):
 
             tokens.append(Token(TokenType.STRING,temp))
             i += 1
-            
             continue
 
         # Two character operators

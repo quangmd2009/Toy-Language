@@ -3,128 +3,12 @@ from tokens import TokenType, Token
 from tokenizer import tokenize, tokens
 
 code = """
-print "==============================";
-print "       DINKY GRADEBOOK";
-print "==============================";
-
-student = "Alex";
-course = "Computer Science";
-
-print "Student:";
-print student;
-
-print "Course:";
-print course;
-
-grade1 = 92;
-grade2 = 85;
-grade3 = 96;
-
-total = grade1 + grade2 + grade3;
-average = total / 3;
-
-print "------------------------------";
-print "GRADE REPORT";
-print "------------------------------";
-
-print "First grade:";
-print grade1;
-
-print "Second grade:";
-print grade2;
-
-print "Third grade:";
-print grade3;
-
-print "Total:";
-print total;
-
-print "Average:";
-print average;
-
-passing = True;
-
-if average < 70 {
-    passing = False;
-}
-
-print "------------------------------";
-
-if passing {
-    print "Student passed!";
-}
-else {
-    print "Student failed.";
-}
-
-function classify(grade) {
-    if grade >= 90 {
-        print "Excellent!";
-    }
-    else {
-        if grade >= 80 {
-            print "Very good!";
-        }
-        else {
-            if grade >= 70 {
-                print "Satisfactory.";
-            }
-            else {
-                print "Needs improvement.";
-            }
-        }
-    }
-}
-
-print "------------------------------";
-print "GRADE CLASSIFICATION";
-
-classify(grade1);
-classify(grade2);
-classify(grade3);
-
-function bonus(grade) {
-    result = grade + 5;
-    print "Adjusted grade:";
-    print result;
-}
-
-print "------------------------------";
-print "BONUS POINTS";
-
-bonus(grade1);
-bonus(grade2);
-bonus(grade3);
-
-print "------------------------------";
-print "CLASS STATISTICS";
-
 i = 1;
-class_total = 0;
 
-while i < 6 {
-    class_total = class_total + i * 10;
-    print "Processing record:";
-    print i;
-    i = i + 1;
+if 1 != 1
+{
+    print True;
 }
-
-print "Class total:";
-print class_total;
-
-print "------------------------------";
-print "FINAL REPORT";
-
-if passing {
-    print student + " successfully completed " + course;
-}
-else {
-    print student + " did not pass " + course;
-}
-
-print "==============================";
-print "       END OF REPORT";
-print "==============================";
 """.strip()
 
 
@@ -135,6 +19,8 @@ def execute(node):
     global variable_table
     temp = node
 
+    if isinstance(temp, parser.unary_operator_node):
+        return -1 * execute(temp.operand)
     if isinstance(temp, parser.operator_node):
         if temp.op == TokenType.PLUS:
             return execute(temp.l) + execute(temp.r)
@@ -152,6 +38,10 @@ def execute(node):
             return execute(temp.l) <= execute(temp.r)
         elif temp.op == TokenType.GTE:
             return execute(temp.l) >= execute(temp.r)
+        elif temp.op == TokenType.EQUALS_EQUALS:
+            return execute(temp.l) == execute(temp.r)
+        elif temp.op == TokenType.NOT_EQUALS:
+            return execute(temp.l) != execute(temp.r)
     elif isinstance(temp, parser.number_node):
         return temp.value
     elif isinstance(temp, parser.string_node):
