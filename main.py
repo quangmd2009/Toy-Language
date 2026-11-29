@@ -3,28 +3,14 @@ from tokenizer import tokenize, tokens
 from evaluator import evaluate, global_environment
 
 code = """
-print "=== DINKY INPUT TEST ===";
+print 1; # Prints one
+print 2;
 
-print "Test 1: Enter your name:";
-name = input;
-print "Hello, " + name;
+# First comment
+# Second comment
+# Third comment
 
-print "Test 2: Enter a number:";
-number = input;
-print "You entered: " + number;
-
-print "Test 3: Enter something:";
-x = input;
-print "First: " + x;
-
-print "Enter something else:";
-y = input;
-print "Second: " + y;
-
-print "Test 4: Input inside an expression:";
-print "Your response: " + input;
-
-print "=== ALL INPUT TESTS COMPLETED ===";
+print 3;
 """.strip()
 
 

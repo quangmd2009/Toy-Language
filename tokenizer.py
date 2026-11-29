@@ -39,8 +39,6 @@ def tokenize(code):
         ";": TokenType.SEMICOLON,
         ",": TokenType.COMMA,
         "=": TokenType.ASSIGN,
-        "{": TokenType.LBRACE,
-        "}": TokenType.RBRACE,
         "<": TokenType.LT,
         ">": TokenType.GT
     }
@@ -60,6 +58,12 @@ def tokenize(code):
             i += 1
             continue
 
+        # Comments
+        elif c == "#":
+            while i < len(program) and program[i] != "\n":
+                i += 1
+            continue
+        
         # Numbers
         elif c.isdigit():
             temp = c
