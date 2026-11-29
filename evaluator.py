@@ -42,6 +42,12 @@ class ReturnSignal(Exception):
     def __init__(self,value):
         self.value = value
 
+class ContinueSignal(Exception):
+    pass
+
+class BreakSignal(Exception):
+    pass
+
 function_table = {}
 global_environment = Environment()
 
@@ -100,6 +106,12 @@ def evaluate(node,environment):
 
         raise ReturnSignal(value)
 
+    elif isinstance(node, parser.continue_node):
+        raise ContinueSignal()
+    
+    elif isinstance(node, parser.break_node):
+        raise BreakSignal()
+
     else:
         raise Exception(f"Unsupported AST node: {type(node).__name__}")
 
@@ -155,8 +167,13 @@ def evaluate_while(node, environment):
     local_environment = Environment(environment)
 
     while evaluate(node.condition,local_environment):
-        for statement in node.body:
-            evaluate(statement,local_environment)
+        try:
+            for statement in node.body:
+                evaluate(statement,local_environment)
+        except ContinueSignal:
+            continue
+        except BreakSignal:
+            break
 
 def evaluate_function(function,environment):
     try:

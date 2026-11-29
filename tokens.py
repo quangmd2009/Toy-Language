@@ -50,6 +50,8 @@ class TokenType(Enum):
 
     # Loops
     WHILE = auto()
+    BREAK = auto()
+    CONTINUE = auto()
 
 
 class Token:

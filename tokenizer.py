@@ -20,6 +20,8 @@ def tokenize(code):
         "and": (TokenType.AND, None),
         "or": (TokenType.OR, None),
         "return": (TokenType.RETURN, None),
+        "break": (TokenType.BREAK, None),
+        "continue": (TokenType.CONTINUE, None),
     }
 
     operators_1 = {

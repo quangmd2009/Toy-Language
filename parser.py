@@ -62,6 +62,12 @@ class return_node:
     def __init__(self, expr):
         self.expr = expr
 
+class continue_node:
+    pass
+
+class break_node:
+    pass
+
 def parse_program(tokens):
     cursor = 0
     statements = []
@@ -380,6 +386,10 @@ def parse_statements(i, tokens):
     elif t.type == TokenType.RETURN:
         expr = parse_expressions(i + 1, tokens)
         return (return_node(expr[0]), expr[1])
+    elif t.type == TokenType.CONTINUE:
+        return (continue_node(), i + 1)
+    elif t.type == TokenType.BREAK:
+        return (break_node(), i + 1)
     elif t.type == TokenType.IF:
         return parse_if(i, tokens)
     elif t.type == TokenType.WHILE:

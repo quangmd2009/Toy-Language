@@ -6,13 +6,31 @@ from evaluator import evaluate, global_environment
 code = """
 x = 100;
 
-function F(x) {
+x = 0;
+
+while x < 10 {
     x = x + 1;
-    return x;
+
+    if x == 3 {
+        continue;
+    }
+
+    print x;
 }
 
-print F(5);
-print x;
+y = 0;
+
+while y < 10 {
+    y = y + 1;
+
+    if (y == 5) {
+        break;
+    }
+
+    print y;
+}
+
+print "Finished!";
 """.strip()
 
 
