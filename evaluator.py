@@ -116,6 +116,9 @@ def evaluate(node,environment):
         expr = evaluate(node.expr,environment)
         print(expr)
 
+    elif isinstance(node, parser.input_node):
+        return input()
+
     elif isinstance(node, parser.return_node):
         value = None
 

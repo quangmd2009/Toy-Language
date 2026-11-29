@@ -44,4 +44,6 @@ v0.17.0 - Added 1D arrays
 
 v0.17.1 - Fixed bug where functions would not work in expressions
 
+v0.18.0 - Added user input through the input keyword
+
 (You dont know how tired I am)

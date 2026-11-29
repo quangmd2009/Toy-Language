@@ -77,6 +77,9 @@ class return_node:
     def __init__(self, expr):
         self.expr = expr
 
+class input_node:
+    pass
+
 class continue_node:
     pass
 
@@ -156,6 +159,10 @@ def parse_primary(i, tokens):
 
     if t.type == TokenType.NUMBER:
         return (number_node(t.value), i + 1)
+
+    elif t.type == TokenType.INPUT:
+        return (input_node(), i + 1)
+    
     elif t.type == TokenType.LBRACK:
         cursor = i + 1
 

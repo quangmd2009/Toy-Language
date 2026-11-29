@@ -35,10 +35,11 @@ class TokenType(Enum):
 
     IF = auto()
     ELSE = auto()
-    ELIF = auto()
+    ELIF = auto() # not implemented at this moment
 
     # Commands
     PRINT = auto()
+    INPUT = auto()
     FUNCTION = auto()
     RETURN = auto()
 

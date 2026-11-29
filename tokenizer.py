@@ -22,6 +22,7 @@ def tokenize(code):
         "return": (TokenType.RETURN, None),
         "break": (TokenType.BREAK, None),
         "continue": (TokenType.CONTINUE, None),
+        "input": (TokenType.INPUT, None),
     }
 
     operators_1 = {
