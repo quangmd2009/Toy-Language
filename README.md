@@ -40,4 +40,6 @@ v0.15.0 - Added lexical scoping, return statements, refactored executor into eva
 
 v0.16.0 - Added break and continue statements
 
+v0.17.0 - Added 1D arrays
+
 (You dont know how tired I am)

@@ -72,6 +72,9 @@ def evaluate(node,environment):
     elif isinstance(node, parser.function_call_node):
         result = call_function(node, environment)
 
+    elif isinstance(node, parser.array_node):
+        return [evaluate(element, environment) for element in node.array]
+
     elif isinstance(node, parser.number_node):
         return node.value
     
@@ -87,6 +90,21 @@ def evaluate(node,environment):
             environment.define(node.identifier.name, value)
         
         return value
+
+    elif isinstance(node, parser.array_assignment_node):
+        arr = evaluate(node.name, environment)
+        index = evaluate(node.index, environment)
+        value = evaluate(node.value,environment)
+
+        arr[index] = value
+    
+        return value
+
+    elif isinstance(node, parser.array_access_node):
+        arr = evaluate(node.name, environment)
+        index = evaluate(node.index, environment)
+    
+        return arr[index]
     
     elif isinstance(node, parser.identifier_node):
         return environment.get(node.name)

@@ -1,36 +1,17 @@
 import parser
-from tokens import TokenType, Token
 from tokenizer import tokenize, tokens
 from evaluator import evaluate, global_environment
 
 code = """
-x = 100;
+numbers = [10, 20, 30, 40, 50];
 
-x = 0;
+i = 0;
 
-while x < 10 {
-    x = x + 1;
-
-    if x == 3 {
-        continue;
-    }
-
-    print x;
+while (i < 5) {
+    print numbers[i];
+    i = i + 1;
 }
 
-y = 0;
-
-while y < 10 {
-    y = y + 1;
-
-    if (y == 5) {
-        break;
-    }
-
-    print y;
-}
-
-print "Finished!";
 """.strip()
 
 

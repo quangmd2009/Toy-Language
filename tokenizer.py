@@ -33,6 +33,8 @@ def tokenize(code):
         ")": TokenType.RPAREN,
         "{": TokenType.LBRACE,
         "}": TokenType.RBRACE,
+        "[": TokenType.LBRACK,
+        "]": TokenType.RBRACK,
         ";": TokenType.SEMICOLON,
         ",": TokenType.COMMA,
         "=": TokenType.ASSIGN,

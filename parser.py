@@ -11,6 +11,21 @@ class operator_node:
         self.l = l
         self.r = r
 
+class array_node:
+    def __init__(self, array):
+        self.array = array
+
+class array_assignment_node:
+    def __init__(self, name, index, value):
+        self.name = name
+        self.index = index
+        self.value = value
+
+class array_access_node:
+    def __init__(self, name, index):
+        self.name = name
+        self.index = index
+
 class number_node:
     def __init__(self, value):
         self.value = value
@@ -141,6 +156,32 @@ def parse_primary(i, tokens):
 
     if t.type == TokenType.NUMBER:
         return (number_node(t.value), i + 1)
+    elif t.type == TokenType.LBRACK:
+        cursor = i + 1
+
+        arr = []
+        while cursor < len(tokens) and tokens[cursor].type != TokenType.RBRACK:
+            element, cursor = parse_expressions(cursor, tokens)
+            arr.append(element)
+
+            if cursor >= len(tokens):
+                raise Exception("Expected closing bracket")
+
+            if tokens[cursor].type == TokenType.COMMA:
+                cursor += 1
+                
+                if cursor < len(tokens) and tokens[cursor].type == TokenType.RBRACK:
+                    break
+
+            elif tokens[cursor].type != TokenType.RBRACK:
+                raise Exception("Expected closing bracket or comma")
+            
+        if cursor >= len(tokens):
+            raise Exception("Expected closing bracket")
+        
+
+        return (array_node(arr), cursor + 1)
+
     elif t.type == TokenType.LPAREN:
         inner = parse_comparison(i + 1, tokens)
         i = inner[1]
@@ -148,10 +189,15 @@ def parse_primary(i, tokens):
             raise Exception("Expected closing parenthesis")
         return (inner[0], i + 1)
     elif t.type == TokenType.IDENTIFIER:
-        if i + 1 < len(tokens) and tokens[i + 1].type == TokenType.LPAREN:
-            return parse_function_call(i, tokens)
+        if i + 1 < len(tokens):
+            if tokens[i + 1].type == TokenType.LPAREN:
+                return parse_function_call(i, tokens)
+
+            elif tokens[i + 1].type == TokenType.LBRACK:
+                return parse_array_assignment(i, tokens)
         
         return (identifier_node(t.value), i + 1)
+    
     elif t.type == TokenType.STRING:
         return (string_node(t.value), i + 1)
     elif t.type == TokenType.TRUE:
@@ -376,6 +422,26 @@ def parse_function_call(i, tokens):
 
     return (function_call_node(t.value,arguments), cursor)
 
+def parse_array_assignment(i, tokens):
+    t = tokens[i]
+
+    cursor = i + 2
+
+    arr_i, cursor = parse_expressions(cursor,tokens)
+
+    if cursor >= len(tokens) or tokens[cursor].type != TokenType.RBRACK:
+        raise Exception("Expected closing bracket")
+    
+    cursor += 1
+
+    if cursor < len(tokens) and tokens[cursor].type == TokenType.ASSIGN:
+        cursor += 1
+        value, cursor = parse_expressions(cursor, tokens)
+
+        return (array_assignment_node(identifier_node(t.value), arr_i, value), cursor)
+    
+    return (array_access_node(identifier_node(t.value), arr_i), cursor)
+
 
 def parse_statements(i, tokens):
     t = tokens[i]
@@ -403,6 +469,8 @@ def parse_statements(i, tokens):
         elif i + 1 < len(tokens) and tokens[i + 1].type == TokenType.LPAREN:
             function = parse_function_call(i, tokens)
             return function
+        elif i + 1 < len(tokens) and tokens[i + 1].type == TokenType.LBRACK:
+            return parse_array_assignment(i,tokens)
         else:
             raise Exception("Expected assignment operator after identifier")
     else:
