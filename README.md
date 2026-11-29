@@ -36,4 +36,5 @@ v0.13.0 - Fixed bug I, added == and !=
 
 v0.14.0 - Added logical operators with correct precedence
 
+v0.15.0 - Added lexical scoping, return statements, refactored executor into evaluator.py
 (You dont know how tired I am)

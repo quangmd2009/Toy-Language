@@ -19,6 +19,7 @@ def tokenize(code):
         "not": (TokenType.NOT, None),
         "and": (TokenType.AND, None),
         "or": (TokenType.OR, None),
+        "return": (TokenType.RETURN, None),
     }
 
     operators_1 = {
