@@ -407,10 +407,7 @@ def parse_function_call(i, tokens):
                         cursor += 1
                     elif cursor < len(tokens) and tokens[cursor].type == TokenType.RPAREN:
                         cursor += 1
-                        if cursor < len(tokens) and tokens[cursor].type == TokenType.SEMICOLON:
-                            pass
-                        else:
-                            raise Exception("Unexpected tokens at the end")
+                        
                     else:
                         raise Exception("Expected comma after variable or closing parenthesis")
 

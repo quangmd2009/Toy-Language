@@ -42,4 +42,6 @@ v0.16.0 - Added break and continue statements
 
 v0.17.0 - Added 1D arrays
 
+v0.17.1 - Fixed bug where functions would not work in expressions
+
 (You dont know how tired I am)
