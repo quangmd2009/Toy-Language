@@ -48,4 +48,6 @@ v0.18.0 - Added user input through the input keyword
 
 v0.19.0 - Added single-line comments using #
 
+v0.19.1 - Fixed some bugs with unary operators and semicolons
+
 (You dont know how tired I am)

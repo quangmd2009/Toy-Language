@@ -1,0 +1,11 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python Package: Linear-Algebra-Project",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "Linear-Algebra-Project"
+        }
+    ]
+}

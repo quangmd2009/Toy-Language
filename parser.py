@@ -190,7 +190,7 @@ def parse_primary(i, tokens):
         return (array_node(arr), cursor + 1)
 
     elif t.type == TokenType.LPAREN:
-        inner = parse_comparison(i + 1, tokens)
+        inner = parse_expressions(i + 1, tokens)
         i = inner[1]
         if tokens[i].type != TokenType.RPAREN:
             raise Exception("Expected closing parenthesis")
@@ -401,12 +401,9 @@ def parse_function_call(i, tokens):
             cursor += 1
             if cursor < len(tokens) and tokens[cursor].type == TokenType.RPAREN:
                 cursor += 1
-                if cursor < len(tokens) and tokens[cursor].type == TokenType.SEMICOLON:
-                    cursor += 1
-                else:
-                    raise Exception("Unexpected tokens at the end")
+                
             else:
-                while cursor < len(tokens) and tokens[cursor].type in (TokenType.LPAREN, TokenType.IDENTIFIER, TokenType.NUMBER, TokenType.TRUE, TokenType.FALSE, TokenType.STRING):
+                while cursor < len(tokens) and tokens[cursor].type in (TokenType.INPUT, TokenType.MINUS,TokenType.NOT, TokenType.LPAREN, TokenType.IDENTIFIER, TokenType.NUMBER, TokenType.TRUE, TokenType.FALSE, TokenType.STRING):
                     argument = parse_expressions(cursor,tokens)
                     arguments.append(argument[0])
                     cursor = argument[1]
@@ -451,9 +448,11 @@ def parse_statements(i, tokens):
     t = tokens[i]
 
     if t.type == TokenType.PRINT:
-        expr = parse_expressions(i + 1, tokens)
-        return (print_node(expr[0]), expr[1])
+        expr, cursor = parse_expressions(i + 1, tokens)
+        return (print_node(expr), cursor)
     elif t.type == TokenType.RETURN:
+        if i + 1 < len(tokens) and tokens[i + 1].type == TokenType.SEMICOLON:
+            return (return_node(None), i + 1)
         expr = parse_expressions(i + 1, tokens)
         return (return_node(expr[0]), expr[1])
     elif t.type == TokenType.CONTINUE:
@@ -478,4 +477,6 @@ def parse_statements(i, tokens):
         else:
             raise Exception("Expected assignment operator after identifier")
     else:
-        raise Exception("Unexpected statement")
+        raise Exception(f"Unexpected statement: {t.type} ({t.value}) at token index {i}")
+    
+    

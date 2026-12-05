@@ -2,7 +2,10 @@ from tokens import TokenType, Token
 
 tokens = []
 
+
 def tokenize(code):
+    tokens.clear()
+    
     program = list(code)
     temp = ""
 
