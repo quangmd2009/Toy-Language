@@ -26,6 +26,10 @@ def tokenize(code):
         "break": (TokenType.BREAK, None),
         "continue": (TokenType.CONTINUE, None),
         "input": (TokenType.INPUT, None),
+        "castnum": (TokenType.CASTNUMBER, None),
+        "castint": (TokenType.CASTINTEGER, None),
+        "castfloat": (TokenType.CASTFLOAT, None),
+        "caststring": (TokenType.CASTSTRING, None),
     }
 
     operators_1 = {

@@ -30,6 +30,11 @@ class number_node:
     def __init__(self, value):
         self.value = value
 
+class cast_node:
+    def __init__(self, expr, cast_type):
+        self.expr = expr
+        self.cast_type = cast_type
+
 class print_node:
     def __init__(self, expr):
         self.expr = expr
@@ -204,7 +209,18 @@ def parse_primary(i, tokens):
                 return parse_array_assignment(i, tokens)
         
         return (identifier_node(t.value), i + 1)
-    
+    elif t.type == TokenType.CASTNUMBER:
+        expr, cursor = parse_expressions(i + 1, tokens)
+        return (cast_node(expr, "number"), cursor)
+    elif t.type == TokenType.CASTINTEGER:
+            expr, cursor = parse_expressions(i + 1, tokens)
+            return (cast_node(expr, "integer"), cursor)
+    elif t.type == TokenType.CASTFLOAT:
+            expr, cursor = parse_expressions(i + 1, tokens)
+            return (cast_node(expr, "float"), cursor)
+    elif t.type == TokenType.CASTSTRING:
+        expr, cursor = parse_expressions(i + 1, tokens)
+        return (cast_node(expr, "string"), cursor)
     elif t.type == TokenType.STRING:
         return (string_node(t.value), i + 1)
     elif t.type == TokenType.TRUE:

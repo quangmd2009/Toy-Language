@@ -54,7 +54,21 @@ global_environment = Environment()
 def evaluate(node,environment):
     result = None
 
-    if isinstance(node, parser.unary_operator_node):
+    if isinstance(node, parser.cast_node):
+        expr = evaluate(node.expr, environment)
+        if node.cast_type == "number":
+            if float(expr).is_integer():
+                return int(expr)
+            return float(expr)
+        elif node.cast_type == "integer":
+            return int(expr)
+        elif node.cast_type == "float":
+            return float(expr)
+        elif node.cast_type == "string":
+            return str(expr)
+    
+
+    elif isinstance(node, parser.unary_operator_node):
         result = evaluate_unary(node, environment)
 
     elif isinstance(node, parser.operator_node):

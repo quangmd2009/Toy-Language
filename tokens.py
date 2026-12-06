@@ -48,6 +48,10 @@ class TokenType(Enum):
     STRING = auto()
     TRUE = auto()
     FALSE = auto()
+    CASTNUMBER = auto()
+    CASTINTEGER = auto()
+    CASTFLOAT = auto()
+    CASTSTRING = auto()
 
     # Identifiers
     IDENTIFIER = auto()

@@ -50,4 +50,5 @@ v0.19.0 - Added single-line comments using #
 
 v0.19.1 - Fixed some bugs with unary operators and semicolons
 
+v0.20.0 - Added simple typecasting (number, int, float, and string)
 (You dont know how tired I am)
