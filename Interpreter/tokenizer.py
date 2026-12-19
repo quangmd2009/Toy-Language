@@ -1,4 +1,4 @@
-from tokens import TokenType, Token
+from Interpreter.tokens import TokenType, Token
 
 tokens = []
 

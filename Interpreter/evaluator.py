@@ -1,5 +1,5 @@
-from tokens import TokenType
-import parser
+from Interpreter.tokens import TokenType
+import Interpreter.parser as parser
 
 class Environment:
     def __init__(self,parent=None):

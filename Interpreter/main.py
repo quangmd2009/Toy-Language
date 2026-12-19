@@ -1,6 +1,6 @@
-import parser
-from tokenizer import tokenize, tokens
-from evaluator import evaluate, global_environment
+import Interpreter.parser as parser
+from Interpreter.tokenizer import tokenize, tokens
+from Interpreter.evaluator import evaluate, global_environment
 
 code = """
 # Dinky Type Conversion Test

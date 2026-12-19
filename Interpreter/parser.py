@@ -1,4 +1,4 @@
-from tokens import TokenType, Token
+from Interpreter.tokens import TokenType
 
 class unary_operator_node:
     def __init__(self,op, operand):

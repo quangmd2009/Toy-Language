@@ -51,4 +51,6 @@ v0.19.0 - Added single-line comments using #
 v0.19.1 - Fixed some bugs with unary operators and semicolons
 
 v0.20.0 - Added simple typecasting (number, int, float, and string)
+
+v0.21.0 - Added Code Editor, organized code into Packages for the Interpreter and GUI
 (You dont know how tired I am)
