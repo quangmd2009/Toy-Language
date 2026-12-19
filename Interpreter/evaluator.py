@@ -1,5 +1,18 @@
 from Interpreter.tokens import TokenType
 import Interpreter.parser as parser
+import Interpreter.runtime as runtime
+
+current_runtime = None
+
+def set_runtime(rt: runtime.RunTimeIO):
+    global current_runtime
+    current_runtime = rt
+
+def dinky_print(value=None, rt: runtime.RunTimeIO=None):
+    if rt is not None:
+        rt.write(str(value) + "\n")
+    else:
+        print(value)
 
 class Environment:
     def __init__(self,parent=None):
@@ -128,7 +141,7 @@ def evaluate(node,environment):
     
     elif isinstance(node, parser.print_node):
         expr = evaluate(node.expr,environment)
-        print(expr)
+        dinky_print(expr, current_runtime)
 
     elif isinstance(node, parser.input_node):
         return input()

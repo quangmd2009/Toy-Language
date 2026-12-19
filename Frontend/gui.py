@@ -1,11 +1,12 @@
 # Run python -m Frontend.gui
 import customtkinter as ctk
 import tkinter as tk
-import os
+
 
 from Interpreter import parser
 from Interpreter.tokenizer import tokenize, tokens
-from Interpreter.evaluator import evaluate, global_environment
+from Interpreter.evaluator import evaluate, global_environment, set_runtime
+from Interpreter.runtime import RunTimeIO
 
 class App(ctk.CTk):
     def __init__(self):
@@ -14,8 +15,6 @@ class App(ctk.CTk):
         self.title("Dinky IDE")
         self.geometry("1100x700")
         self.minsize(800,600)
-
-        self.current_file = None
 
         self.menu_bar = MenuBar(self)
         self.config(menu=self.menu_bar)
@@ -35,14 +34,20 @@ class App(ctk.CTk):
 
         self.code_editor.configure(yscrollcommand=self.scrollbar.set)
 
-        #self.output_console = OutputConsole(self)
-        #self.output_console.grid(row=2, column=0, sticky="nsew", padx=(10, 0), pady=10)
+        self.output_console = OutputConsole(self)
+        self.output_console.grid(row=2, column=0, sticky="nsew", padx=(10, 0), pady=10)
+
+
+
+        self.current_file = None
+        self.runtime_io = RunTimeIO(self.output_console.write)
+        set_runtime(self.runtime_io)
 
     def run_code(self):
         code = self.code_editor.get("1.0", tk.END).strip()
 
-        print("Running code:")
-        print(code)
+        #print("Running code:")
+        #print(code)
 
         tokenize(code)
 
@@ -118,6 +123,12 @@ class OutputConsole(ctk.CTkTextbox):
         self.master = master
 
         self.configure(font=("Courier New", 12), wrap="none", state="disabled")
+
+    def write(self, text):
+        self.configure(state="normal")
+        self.insert(tk.END, text)
+        self.configure(state="disabled")
+        self.see(tk.END)
 
 app = App()
 app.mainloop()
