@@ -44,7 +44,8 @@ class identifier_node:
         self.name = name
 
 class assignment_node:
-    def __init__(self, identifier, expr):
+    def __init__(self, op, identifier, expr):
+        self.op = op
         self.identifier = identifier
         self.expr = expr
 
@@ -146,7 +147,7 @@ def parse_multiplication(i, tokens):
     i = left[1]
     left_node = left[0]
 
-    while i < len(tokens) and tokens[i].type in (TokenType.MULT, TokenType.DIV):
+    while i < len(tokens) and tokens[i].type in (TokenType.MULT, TokenType.DIV, TokenType.MOD):
         op = tokens[i].type
         i += 1
         right = parse_unary(i, tokens)
@@ -482,9 +483,9 @@ def parse_statements(i, tokens):
     elif t.type == TokenType.FUNCTION:
         return parse_function(i, tokens)
     elif t.type == TokenType.IDENTIFIER:
-        if i + 1 < len(tokens) and tokens[i + 1].type == TokenType.ASSIGN:
+        if i + 1 < len(tokens) and tokens[i + 1].type in (TokenType.ASSIGN, TokenType.PLUS_ASSIGN, TokenType.MINUS_ASSIGN, TokenType.MULT_ASSIGN, TokenType.DIV_ASSIGN, TokenType.MOD_ASSIGN):
             expr = parse_expressions(i + 2, tokens)
-            return (assignment_node(identifier_node(t.value), expr[0]), expr[1])
+            return (assignment_node(tokens[i + 1].type, identifier_node(t.value), expr[0]), expr[1])
         elif i + 1 < len(tokens) and tokens[i + 1].type == TokenType.LPAREN:
             function = parse_function_call(i, tokens)
             return function

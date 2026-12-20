@@ -29,7 +29,7 @@ def tokenize(code):
         "castnum": (TokenType.CASTNUMBER, None),
         "castint": (TokenType.CASTINTEGER, None),
         "castfloat": (TokenType.CASTFLOAT, None),
-        "caststring": (TokenType.CASTSTRING, None),
+        "caststr": (TokenType.CASTSTRING, None),
     }
 
     operators_1 = {
@@ -37,6 +37,7 @@ def tokenize(code):
         "-": TokenType.MINUS,
         "*": TokenType.MULT,
         "/": TokenType.DIV,
+        "%": TokenType.MOD,
         "(": TokenType.LPAREN,
         ")": TokenType.RPAREN,
         "{": TokenType.LBRACE,
@@ -55,6 +56,11 @@ def tokenize(code):
         ">=": TokenType.GTE,
         "==": TokenType.EQUALS_EQUALS,
         "!=": TokenType.NOT_EQUALS,
+        "+=": TokenType.PLUS_ASSIGN,
+        "-=": TokenType.MINUS_ASSIGN,
+        "*=": TokenType.MULT_ASSIGN,
+        "/=": TokenType.DIV_ASSIGN,
+        "%=": TokenType.MOD_ASSIGN
     }
 
     while i < len(program):

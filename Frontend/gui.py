@@ -3,9 +3,10 @@ import customtkinter as ctk
 import tkinter as tk
 
 
+
 from Interpreter import parser
 from Interpreter.tokenizer import tokenize, tokens
-from Interpreter.evaluator import evaluate, global_environment, set_runtime
+from Interpreter.evaluator import evaluate_program, global_environment, set_runtime, InputRequest
 from Interpreter.runtime import RunTimeIO
 
 class App(ctk.CTk):
@@ -22,6 +23,7 @@ class App(ctk.CTk):
 
         self.grid_rowconfigure(1, weight=1)
         self.grid_columnconfigure(0, weight=1)
+        
 
         self.run_button = ctk.CTkButton(self, text="Run", command=self.run_code)
         self.run_button.grid(row=0, column=0, sticky="w", padx=10, pady=10)
@@ -34,14 +36,17 @@ class App(ctk.CTk):
 
         self.code_editor.configure(yscrollcommand=self.scrollbar.set)
 
-        self.output_console = OutputConsole(self)
-        self.output_console.grid(row=2, column=0, sticky="nsew", padx=(10, 0), pady=10)
+        self.console = Console(self)
+        self.console.grid(row=2, column=0, sticky="nsew", padx=(10, 0), pady=10)
 
-
+        self.input_entry = InputEntry(self)
+        self.input_entry.grid(row=3, column=0, sticky="ew", padx=(10, 0), pady=(0, 10))
 
         self.current_file = None
-        self.runtime_io = RunTimeIO(self.output_console.write)
+        self.runtime_io = RunTimeIO(self.console.accept_input, self.console.write)
         set_runtime(self.runtime_io)
+
+        self.execution = None
 
     def run_code(self):
         code = self.code_editor.get("1.0", tk.END).strip()
@@ -53,8 +58,20 @@ class App(ctk.CTk):
 
         root = parser.parse_program(tokens)
         
-        for statement in root:
-            evaluate(statement,global_environment)
+        self.execution = evaluate_program(root, global_environment)
+        self.advance_execution()
+
+    def advance_execution(self):
+        try:
+            request = next(self.execution)
+            if isinstance(request, InputRequest):
+                self.input_entry.set_state("normal")
+                self.input_entry.focus()
+
+        except StopIteration:
+            self.execution = None
+            self.input_entry.set_state("disabled")
+            self.console.write("\nExecution finished.\n")
 
 
 class MenuBar(tk.Menu):
@@ -107,6 +124,11 @@ class MenuBar(tk.Menu):
                 file.write(code)
                 self.master.current_file = file_path
                 print(f"File saved as: {file_path}")
+
+    def new_file(self):
+        self.master.code_editor.delete("1.0", tk.END)
+        self.master.current_file = None
+        print("New file created.")
         
         
 class CodeEditor(ctk.CTkTextbox):
@@ -117,7 +139,7 @@ class CodeEditor(ctk.CTkTextbox):
         self.configure(font=("Courier New", 12), wrap="none")
 
 
-class OutputConsole(ctk.CTkTextbox):
+class Console(ctk.CTkTextbox):
     def __init__(self, master):
         super().__init__(master, activate_scrollbars=False)
         self.master = master
@@ -129,6 +151,43 @@ class OutputConsole(ctk.CTkTextbox):
         self.insert(tk.END, text)
         self.configure(state="disabled")
         self.see(tk.END)
+
+    def accept_input(self, prompt=""):
+        self.configure(state="normal")
+        self.insert(tk.END, prompt)
+        self.configure(state="disabled")
+        self.see(tk.END)
+
+class InputEntry(ctk.CTkEntry):
+    def __init__(self, master):
+        super().__init__(master)
+        self.master = master
+
+        self.bind("<Return>", self.read)
+
+    def read(self, event):
+        if self.master.execution is None:
+            return
+
+        input_text = self.get()
+
+        self.master.console.write(input_text + "\n")
+        self.delete(0, tk.END)
+        self.configure(state="disabled")
+
+        try:
+            request = self.master.execution.send(input_text)
+            if isinstance(request, InputRequest):
+                self.configure(state="normal")
+                self.focus()
+        except StopIteration:
+            self.master.execution = None
+            self.configure(state="disabled")
+            self.master.console.write("\nExecution finished.\n")
+
+    def set_state(self, state):
+        self.configure(state=state)
+        
 
 app = App()
 app.mainloop()

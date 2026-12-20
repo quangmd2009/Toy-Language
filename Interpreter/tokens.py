@@ -6,8 +6,14 @@ class TokenType(Enum):
     MINUS = auto()
     MULT = auto()
     DIV = auto()
+    MOD = auto()
 
     ASSIGN = auto()
+    PLUS_ASSIGN = auto()
+    MINUS_ASSIGN = auto()
+    MULT_ASSIGN = auto()
+    DIV_ASSIGN = auto()
+    MOD_ASSIGN = auto()
 
     #Grouping
     LPAREN = auto()
