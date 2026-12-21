@@ -57,4 +57,7 @@ v0.21.0 - Added Code Editor, organized code into Packages for the Interpreter an
 v0.22.0 - Added output and console, added runtimeio in runtime.py
 
 v1.0.0 - Added modulo, += and its cousins, input
+
+v1.0.1 - Added built in functions for arrays, added println and print; println takes print's old behavior and print doesn't newline
+ - Also fixed New File button
 (You dont know how tired I am)

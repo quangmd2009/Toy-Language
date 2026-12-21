@@ -1,9 +1,9 @@
 from Interpreter.tokens import TokenType
 import Interpreter.parser as parser
 import Interpreter.runtime as runtime
+import Interpreter.builtins as builtins
 
 current_runtime = None
-state = "normal"  # can be "normal" or "waiting_for_input"
 
 def set_runtime(rt: runtime.RunTimeIO):
     global current_runtime
@@ -11,9 +11,9 @@ def set_runtime(rt: runtime.RunTimeIO):
 
 def dinky_print(value=None, rt: runtime.RunTimeIO=None):
     if rt is not None:
-        rt.write(str(value) + "\n")
+        rt.write(str(value))
     else:
-        print(value)
+        print(value, end="")
 
 def dinky_input(prompt="", rt: runtime.RunTimeIO=None):
     if rt is not None:
@@ -21,9 +21,6 @@ def dinky_input(prompt="", rt: runtime.RunTimeIO=None):
     else:
         return input(prompt)
 
-def set_state(new_state):
-    global state
-    state = new_state
 
 class Environment:
     def __init__(self,parent=None):
@@ -95,6 +92,8 @@ def evaluate(node,environment):
             return int(expr)
         elif node.cast_type == "float":
             return float(expr)
+        elif node.cast_type == "char":
+            return chr(expr)
         elif node.cast_type == "string":
             return str(expr)
     
@@ -179,7 +178,11 @@ def evaluate(node,environment):
     
     elif isinstance(node, parser.print_node):
         expr = yield from evaluate(node.expr,environment)
-        dinky_print(expr, current_runtime)
+        dinky_print(str(expr), current_runtime)
+
+    elif isinstance(node, parser.println_node):
+        expr = yield from evaluate(node.expr,environment)
+        dinky_print(str(expr) + "\n", current_runtime)
 
     elif isinstance(node, parser.input_node):
         value = yield InputRequest()
@@ -287,6 +290,15 @@ def evaluate_function(function,environment):
     return None
 
 def call_function(node,environment):
+    if node.name in builtins.BUILTINS:
+        arguments = []
+
+        for arg in node.arguments:
+            value = yield from evaluate(arg,environment)
+            arguments.append(value)
+
+        return builtins.BUILTINS[node.name](arguments)
+    
     if node.name not in function_table:
         raise Exception(f"Undefined function: {node.name}")
 

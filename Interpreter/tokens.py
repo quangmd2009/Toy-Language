@@ -45,6 +45,7 @@ class TokenType(Enum):
 
     # Commands
     PRINT = auto()
+    PRINTLN = auto()
     INPUT = auto()
     FUNCTION = auto()
     RETURN = auto()
@@ -58,6 +59,7 @@ class TokenType(Enum):
     CASTINTEGER = auto()
     CASTFLOAT = auto()
     CASTSTRING = auto()
+    CASTCHAR = auto()
 
     # Identifiers
     IDENTIFIER = auto()

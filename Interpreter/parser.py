@@ -39,6 +39,10 @@ class print_node:
     def __init__(self, expr):
         self.expr = expr
 
+class println_node:
+    def __init__(self, expr):
+        self.expr = expr
+
 class identifier_node:
     def __init__(self, name):
         self.name = name
@@ -222,6 +226,9 @@ def parse_primary(i, tokens):
     elif t.type == TokenType.CASTSTRING:
         expr, cursor = parse_expressions(i + 1, tokens)
         return (cast_node(expr, "string"), cursor)
+    elif t.type == TokenType.CASTCHAR:
+        expr, cursor = parse_expressions(i + 1, tokens)
+        return (cast_node(expr, "char"), cursor)
     elif t.type == TokenType.STRING:
         return (string_node(t.value), i + 1)
     elif t.type == TokenType.TRUE:
@@ -467,6 +474,9 @@ def parse_statements(i, tokens):
     if t.type == TokenType.PRINT:
         expr, cursor = parse_expressions(i + 1, tokens)
         return (print_node(expr), cursor)
+    if t.type == TokenType.PRINTLN:
+        expr, cursor = parse_expressions(i + 1, tokens)
+        return (println_node(expr), cursor)
     elif t.type == TokenType.RETURN:
         if i + 1 < len(tokens) and tokens[i + 1].type == TokenType.SEMICOLON:
             return (return_node(None), i + 1)
@@ -495,5 +505,6 @@ def parse_statements(i, tokens):
             raise Exception("Expected assignment operator after identifier")
     else:
         raise Exception(f"Unexpected statement: {t.type} ({t.value}) at token index {i}")
+
     
     

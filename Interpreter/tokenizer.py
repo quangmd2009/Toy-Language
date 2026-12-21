@@ -15,6 +15,7 @@ def tokenize(code):
         "True": (TokenType.TRUE, True),
         "False": (TokenType.FALSE, False),
         "print": (TokenType.PRINT, None),
+        "println": (TokenType.PRINTLN, None),
         "if": (TokenType.IF, None),
         "else": (TokenType.ELSE, None),
         "while": (TokenType.WHILE, None),
@@ -30,6 +31,7 @@ def tokenize(code):
         "castint": (TokenType.CASTINTEGER, None),
         "castfloat": (TokenType.CASTFLOAT, None),
         "caststr": (TokenType.CASTSTRING, None),
+        "castchar": (TokenType.CASTCHAR, None),
     }
 
     operators_1 = {

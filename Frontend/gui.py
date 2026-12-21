@@ -82,7 +82,7 @@ class MenuBar(tk.Menu):
         file_menu = tk.Menu(self, tearoff=0)
         self.add_cascade(label="File", menu=file_menu)
 
-        file_menu.add_command(label="New File")
+        file_menu.add_command(label="New File", command=self.new_file)
         file_menu.add_command(label="Open File", command=self.open_file)
         file_menu.add_command(label="Save File", command=self.save_file)
         file_menu.add_command(label="Save As", command=self.save_as_file)
@@ -189,5 +189,9 @@ class InputEntry(ctk.CTkEntry):
         self.configure(state=state)
         
 
-app = App()
-app.mainloop()
+def main():
+    app = App()
+    app.mainloop()
+
+if __name__ == "__main__":
+    main()
