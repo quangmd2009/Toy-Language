@@ -1,0 +1,97 @@
+# Tic Tac Toe
+# StickyRice aka me duh!
+
+print "--- [TicTacToe] ---";
+
+board = ["0","1","2","3","4","5","6","7","8"];
+turn = 0;
+
+winner = "";
+
+function print_board()
+{
+	print board[0] + "|" + board[1] + "|" + board[2];
+	print "-+-+-";
+	print board[3] + "|" + board[4] + "|" + board[5];
+	print "-+-+-";
+	print board[6] + "|" + board[7] + "|" + board[8];
+
+}
+
+function check_row(a,b,c)
+{
+	if (board[a] == board[b]) and (board[b] == board[c]) and (board[a] == "X" or board[a] == "O")
+	{
+		winner = board[a];
+	}
+}
+
+function check_wins()
+{
+	check_row(0,1,2); # horizontal
+	check_row(3,4,5);
+	check_row(6,7,8);
+	check_row(0,3,6); # vertical
+	check_row(1,4,7);
+	check_row(2,5,8);
+	check_row(0,4,8); # diagonal
+	check_row(2,4,6);
+}
+
+while winner == ""
+{
+	print_board();
+
+	print "Enter a number 0-8";
+	plrinput = (castint input);
+	
+	if (plrinput >= 0 and plrinput <= 8)
+	{
+		if (turn % 2) == 0
+		{
+			if not (board[plrinput] == "X" or board[plrinput] == "O")
+			{
+				board[plrinput] = "X";
+				turn += 1;
+			}
+			else
+			{
+				print "Invalid Move! That position is occupied!";
+			}
+		}
+		else # Player O
+		{
+			if not (board[plrinput] == "X" or board[plrinput] == "O")
+			{
+				board[plrinput] = "O";
+				turn += 1;
+			}
+			else
+			{
+				print "Invalid Move! That position is occupied!";
+			}
+		}
+	}
+	else
+	{
+		print "Invalid Move! Input not 0-8";
+	}
+
+	if (turn == 9) or (winner != "")
+	{
+		break;
+	}
+
+	check_wins();
+}
+
+print_board();
+if winner == ""
+{
+	print "DRAW!";
+}
+else
+{
+	print winner + " WINS!";
+}
+

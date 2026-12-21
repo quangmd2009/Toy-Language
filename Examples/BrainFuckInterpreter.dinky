@@ -1,0 +1,100 @@
+# Brainfuck Interpreter
+# Sticky Rice likes xoi
+# Go watch Wotakoi
+# Im so done with this boi
+
+function find_bracket(ip,o,c)
+{
+	i = 0;
+	while i < len(o)
+	{
+		if o[i] == ip {return c[i];}
+		if c[i] == ip {return o[i];}
+
+		i += 1;
+	}
+}
+
+function run_bf(code) {
+	tape = [];
+
+	i = 0;
+	while i < 1000 # slots allocated
+	{
+		add(tape, 0);
+		i += 1;
+	}
+
+	pointer = 0;
+	ip = 0;
+	
+	opening = [];
+	closing = [];
+	stack = []; # an unenforced stack
+	
+	i = 0;
+	while i < len(code)
+	{
+		if code[i] == "[" {add(stack, i);}
+		else { 
+			if code[i] == "]"
+			{
+				start = pop(stack);
+			
+				add(opening,start);
+				add(closing,i);
+			}
+		}
+		i += 1;
+	}
+
+	while ip < len(code) 
+	{
+		instruction = code[ip];
+
+		if instruction == ">" {pointer += 1;}
+		else {
+			if instruction == "<" {pointer -= 1;}
+			else {
+				if instruction == "+" {tape[pointer] = tape[pointer] + 1;}
+				else {
+					if instruction == "-" {tape[pointer] = tape[pointer] - 1;}
+					else {
+						if instruction == "." {print(tape[pointer]);}
+						else {
+							if instruction == "," {tape[pointer] = input;}
+							else {
+								if instruction == "["
+								{
+									if tape[pointer] == 0
+									{
+										ip = find_bracket(ip, opening, closing);
+									}
+								}
+								else
+								{
+									if instruction == "]"
+									{
+										if tape[pointer] != 0
+										{
+											ip = find_bracket(ip, opening, closing);
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		ip += 1;
+	}	
+}
+
+print "--- [BrainF Interpreter] ---";
+print "Code: ";
+bf = input;
+run_bf(bf);
+
+
