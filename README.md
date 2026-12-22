@@ -1,6 +1,6 @@
 # Toy-Language
 <p align="center">
-  <img src="Assets/dinky.png" width="150">
+  <img src="Assets/dinky.ico" width="150">
 </p>
 
 <h1 align="center">Dinky</h1>
