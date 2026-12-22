@@ -15,6 +15,7 @@ class App(ctk.CTk):
 
         self.title("Dinky IDE")
         self.geometry("1100x700")
+        self.iconbitmap("Assets/dinky.ico")
         self.minsize(800,600)
 
         self.menu_bar = MenuBar(self)
