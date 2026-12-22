@@ -1,4 +1,14 @@
 # Toy-Language
+<p align="center">
+  <img src="Assets/dinky.png" width="150">
+</p>
+
+<h1 align="center">Dinky</h1>
+
+<p align="center">
+  A dynamically typed, interpreted programming language written in Python.
+</p>
+
 Dinky is an interpreted programming language written in Python.
 
 ## Features
