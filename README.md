@@ -27,6 +27,7 @@ Dinky is an interpreted programming language written in Python.
 
 ### Requirements
 - Python 3.x
+- customtkinter
 
 ### Running a program
 Dinky comes bundled with a basic code editor that allows you to write and execute Dinky programs.
@@ -60,7 +61,6 @@ Toy-Language/
 │   ├── __init__.py
 │   ├── builtins.py
 │   ├── evaluator.py
-│   ├── main.py <- Useless, it does not deserve to be called main
 │   ├── parser.py
 │   ├── runtime.py
 │   ├── tokenizer.py

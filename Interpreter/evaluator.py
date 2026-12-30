@@ -82,23 +82,9 @@ def evaluate_program(root, environment):
 def evaluate(node,environment):
     result = None
 
-    if isinstance(node, parser.cast_node):
-        expr = yield from evaluate(node.expr, environment)
-        if node.cast_type == "number":
-            if float(expr).is_integer():
-                return int(expr)
-            return float(expr)
-        elif node.cast_type == "integer":
-            return int(expr)
-        elif node.cast_type == "float":
-            return float(expr)
-        elif node.cast_type == "char":
-            return chr(expr)
-        elif node.cast_type == "string":
-            return str(expr)
     
 
-    elif isinstance(node, parser.unary_operator_node):
+    if isinstance(node, parser.unary_operator_node):
         result = yield from evaluate_unary(node, environment)
 
     elif isinstance(node, parser.operator_node):
@@ -160,7 +146,22 @@ def evaluate(node,environment):
         index = yield from evaluate(node.index, environment)
         value = yield from evaluate(node.value,environment)
 
-        arr[index] = value
+        if environment.exists(node.name.name):
+            if isinstance(node.op, TokenType):
+                if node.op == TokenType.PLUS_ASSIGN:
+                    value = arr[index] + value
+                elif node.op == TokenType.MINUS_ASSIGN:
+                    value = arr[index] - value
+                elif node.op == TokenType.MULT_ASSIGN:
+                    value = arr[index] * value
+                elif node.op == TokenType.DIV_ASSIGN:
+                    value = arr[index] / value
+                elif node.op == TokenType.MOD_ASSIGN:
+                    value = arr[index] % value
+                elif node.op == TokenType.ASSIGN:
+                    pass
+
+                arr[index] = value
     
         return value
 

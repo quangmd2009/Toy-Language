@@ -1,7 +1,7 @@
 # Tic Tac Toe
 # StickyRice aka me duh!
 
-print "--- [TicTacToe] ---";
+println "--- [TicTacToe] ---";
 
 board = ["0","1","2","3","4","5","6","7","8"];
 turn = 0;
@@ -10,11 +10,11 @@ winner = "";
 
 function print_board()
 {
-	print board[0] + "|" + board[1] + "|" + board[2];
-	print "-+-+-";
-	print board[3] + "|" + board[4] + "|" + board[5];
-	print "-+-+-";
-	print board[6] + "|" + board[7] + "|" + board[8];
+	println board[0] + "|" + board[1] + "|" + board[2];
+	println "-+-+-";
+	println board[3] + "|" + board[4] + "|" + board[5];
+	println "-+-+-";
+	println board[6] + "|" + board[7] + "|" + board[8];
 
 }
 
@@ -42,8 +42,8 @@ while winner == ""
 {
 	print_board();
 
-	print "Enter a number 0-8";
-	plrinput = (castint input);
+	println "Enter a number 0-8";
+	plrinput = castint(input);
 	
 	if (plrinput >= 0 and plrinput <= 8)
 	{
@@ -74,7 +74,7 @@ while winner == ""
 	}
 	else
 	{
-		print "Invalid Move! Input not 0-8";
+		println "Invalid Move! Input not 0-8";
 	}
 
 	if (turn == 9) or (winner != "")
@@ -88,10 +88,11 @@ while winner == ""
 print_board();
 if winner == ""
 {
-	print "DRAW!";
+	println "DRAW!";
 }
 else
 {
-	print winner + " WINS!";
+	println winner + " WINS!";
 }
+
 

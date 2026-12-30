@@ -16,7 +16,8 @@ class array_node:
         self.array = array
 
 class array_assignment_node:
-    def __init__(self, name, index, value):
+    def __init__(self, op, name, index, value):
+        self.op = op
         self.name = name
         self.index = index
         self.value = value
@@ -29,11 +30,6 @@ class array_access_node:
 class number_node:
     def __init__(self, value):
         self.value = value
-
-class cast_node:
-    def __init__(self, expr, cast_type):
-        self.expr = expr
-        self.cast_type = cast_type
 
 class print_node:
     def __init__(self, expr):
@@ -96,6 +92,14 @@ class continue_node:
 class break_node:
     pass
 
+def error(message, i, tokens):
+    if i < len(tokens):
+        t = tokens[i]
+        where = f"line {t.line}, found {t.value!r}"
+    else:
+        where = "at end of input"
+    raise Exception(f"{message} ({where})")
+
 def parse_program(tokens):
     cursor = 0
     statements = []
@@ -118,14 +122,14 @@ def parse_comparison(i, tokens):
         i += 1
 
         if i < len(tokens) and tokens[i].type == TokenType.SEMICOLON:
-            raise Exception("Expected expression after comparison operator")
+            error("Expected expression after comparison operator",i,tokens)
 
         right = parse_addition(i, tokens)
         i = right[1]
         right_node = right[0]
         
         if i < len(tokens) and tokens[i].type in (TokenType.EQUALS_EQUALS, TokenType.NOT_EQUALS, TokenType.LT, TokenType.GT, TokenType.LTE, TokenType.GTE):
-            raise Exception("Chained comparisons are not supported")
+            error("Chained comparisons are not supported",i,tokens)
         
         left_node = operator_node(op, left_node, right_node)
 
@@ -165,7 +169,7 @@ def parse_primary(i, tokens):
     if i < len(tokens):
         t = tokens[i]
     elif i >= len(tokens):
-        raise Exception("Expected expression and found end of input")
+        error("Expected expression and found end of input",i,tokens)
 
     if t.type == TokenType.NUMBER:
         return (number_node(t.value), i + 1)
@@ -182,7 +186,7 @@ def parse_primary(i, tokens):
             arr.append(element)
 
             if cursor >= len(tokens):
-                raise Exception("Expected closing bracket")
+                error("Expected closing bracket",i,tokens)
 
             if tokens[cursor].type == TokenType.COMMA:
                 cursor += 1
@@ -191,10 +195,10 @@ def parse_primary(i, tokens):
                     break
 
             elif tokens[cursor].type != TokenType.RBRACK:
-                raise Exception("Expected closing bracket or comma")
+                error("Expected closing bracket or comma",i,tokens)
             
         if cursor >= len(tokens):
-            raise Exception("Expected closing bracket")
+            error("Expected closing bracket",i,tokens)
         
 
         return (array_node(arr), cursor + 1)
@@ -203,7 +207,7 @@ def parse_primary(i, tokens):
         inner = parse_expressions(i + 1, tokens)
         i = inner[1]
         if tokens[i].type != TokenType.RPAREN:
-            raise Exception("Expected closing parenthesis")
+            error("Expected closing parenthesis",i,tokens)
         return (inner[0], i + 1)
     elif t.type == TokenType.IDENTIFIER:
         if i + 1 < len(tokens):
@@ -214,21 +218,6 @@ def parse_primary(i, tokens):
                 return parse_array_assignment(i, tokens)
         
         return (identifier_node(t.value), i + 1)
-    elif t.type == TokenType.CASTNUMBER:
-        expr, cursor = parse_expressions(i + 1, tokens)
-        return (cast_node(expr, "number"), cursor)
-    elif t.type == TokenType.CASTINTEGER:
-            expr, cursor = parse_expressions(i + 1, tokens)
-            return (cast_node(expr, "integer"), cursor)
-    elif t.type == TokenType.CASTFLOAT:
-            expr, cursor = parse_expressions(i + 1, tokens)
-            return (cast_node(expr, "float"), cursor)
-    elif t.type == TokenType.CASTSTRING:
-        expr, cursor = parse_expressions(i + 1, tokens)
-        return (cast_node(expr, "string"), cursor)
-    elif t.type == TokenType.CASTCHAR:
-        expr, cursor = parse_expressions(i + 1, tokens)
-        return (cast_node(expr, "char"), cursor)
     elif t.type == TokenType.STRING:
         return (string_node(t.value), i + 1)
     elif t.type == TokenType.TRUE:
@@ -236,11 +225,11 @@ def parse_primary(i, tokens):
     elif t.type == TokenType.FALSE:
         return (boolean_node(False), i + 1)
     else:
-        raise Exception("Expected expression or opening parenthesis")
+        error("Expected expression or opening parenthesis",i,tokens)
 
 def parse_unary(i, tokens):
     if i >= len(tokens):
-        raise Exception("Expected statement and found end of input")
+        error("Expected statement and found end of input",i,tokens)
     
     t = tokens[i]
 
@@ -291,7 +280,7 @@ def parse_or(i, tokens):
 
 def parse_if(i, tokens):
     if i >= len(tokens):
-        raise Exception("Expected statement and found end of input")
+        error("Expected statement and found end of input",i,tokens)
 
     t = tokens[i]
 
@@ -300,7 +289,7 @@ def parse_if(i, tokens):
         condition, cursor = parse_expressions(cursor, tokens)
 
         if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
-            raise Exception("Expected opening brace after if condition")
+            error("Expected opening brace after if condition",i,tokens)
 
         cursor += 1
         body = []
@@ -310,7 +299,7 @@ def parse_if(i, tokens):
             cursor = statement[1] + 1
 
         if cursor >= len(tokens):
-            raise Exception("Expected closing brace after if body")
+            error("Expected closing brace after if body",i,tokens)
 
         end_of_if = cursor
 
@@ -321,7 +310,7 @@ def parse_if(i, tokens):
             cursor += 1
             
             if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
-                raise Exception("Expected opening brace after else")
+                error("Expected opening brace after else",i,tokens)
             
             cursor += 1
             
@@ -331,7 +320,7 @@ def parse_if(i, tokens):
                 cursor = statement[1] + 1
             
             if cursor >= len(tokens):
-                raise Exception("Expected closing brace after else body")
+                error("Expected closing brace after else body",i,tokens)
 
             return (if_node(condition, body, else_body), cursor)
 
@@ -339,7 +328,7 @@ def parse_if(i, tokens):
 
 def parse_while(i, tokens):
     if i >= len(tokens):
-        raise Exception("Expected statement and found end of input")
+        error("Expected statement and found end of input",i,tokens)
 
     t = tokens[i]
 
@@ -348,7 +337,7 @@ def parse_while(i, tokens):
         condition, cursor = parse_expressions(cursor, tokens)
 
         if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
-            raise Exception("Expected opening brace after while condition")
+            error("Expected opening brace after while condition",i,tokens)
 
         cursor += 1
         body = []
@@ -358,13 +347,13 @@ def parse_while(i, tokens):
             cursor = statement[1] + 1
 
         if cursor >= len(tokens):
-            raise Exception("Expected closing brace after while body")
+            error("Expected closing brace after while body",i,tokens)
 
         return (while_node(condition, body), cursor)
 
 def parse_function(i, tokens):
     if i >= len(tokens):
-        raise Exception("Expected statement and found end of input")
+        error("Expected statement and found end of input",i,tokens)
 
     t = tokens[i]
     parameters = []
@@ -387,19 +376,19 @@ def parse_function(i, tokens):
                         if cursor < len(tokens) and tokens[cursor].type == TokenType.COMMA:
                             cursor+=1
                             if cursor < len(tokens) and tokens[cursor].type != TokenType.IDENTIFIER:
-                                raise Exception("Expected parameter after comma")
+                                error("Expected parameter after comma",i,tokens)
                         elif cursor < len(tokens) and tokens[cursor].type == TokenType.RPAREN:
                             cursor+=1
                         else:
-                            raise Exception("Expected closing parenthesis after parameter list")
+                            error("Expected closing parenthesis after parameter list",i,tokens)
             else:
-                raise Exception("Expected opening parenthesis after function declaration")
+                error("Expected opening parenthesis after function declaration",i,tokens)
 
         else:
-            raise Exception("Expected identifier after function keyword")
+            error("Expected identifier after function keyword",i,tokens)
 
         if cursor >= len(tokens) or tokens[cursor].type != TokenType.LBRACE:
-            raise Exception("Expected opening brace after function declaration")
+            error("Expected opening brace after function declaration",i,tokens)
 
         cursor += 1
         body = []
@@ -409,13 +398,13 @@ def parse_function(i, tokens):
             cursor = statement[1] + 1
 
         if cursor >= len(tokens):
-            raise Exception("Expected closing brace after function body")
+            error("Expected closing brace after function body",i,tokens)
 
         return (function_node(name,parameters,body), cursor)
 
 def parse_function_call(i, tokens):
     if i >= len(tokens):
-        raise Exception("Expected statement and found end of input")
+        error("Expected statement and found end of input",i,tokens)
     
     t = tokens[i]
     arguments = []
@@ -437,13 +426,13 @@ def parse_function_call(i, tokens):
                         cursor += 1
                         
                     else:
-                        raise Exception("Expected comma after variable or closing parenthesis")
+                        error("Expected comma after variable or closing parenthesis",i,tokens)
 
         else:
-            raise Exception("Expected opening parenthesis before argument list")
+            error("Expected opening parenthesis before argument list",i,tokens)
                 
     else:
-        raise Exception("Expected function call")
+        error("Expected function call",i,tokens)
 
     return (function_call_node(t.value,arguments), cursor)
 
@@ -455,15 +444,16 @@ def parse_array_assignment(i, tokens):
     arr_i, cursor = parse_expressions(cursor,tokens)
 
     if cursor >= len(tokens) or tokens[cursor].type != TokenType.RBRACK:
-        raise Exception("Expected closing bracket")
+        error("Expected closing bracket",i,tokens)
     
     cursor += 1
 
-    if cursor < len(tokens) and tokens[cursor].type == TokenType.ASSIGN:
+    if cursor < len(tokens) and tokens[cursor].type in (TokenType.ASSIGN, TokenType.PLUS_ASSIGN, TokenType.MINUS_ASSIGN, TokenType.MULT_ASSIGN, TokenType.DIV_ASSIGN, TokenType.MOD_ASSIGN):
+        op=tokens[cursor].type
         cursor += 1
         value, cursor = parse_expressions(cursor, tokens)
 
-        return (array_assignment_node(identifier_node(t.value), arr_i, value), cursor)
+        return (array_assignment_node(op,identifier_node(t.value), arr_i, value), cursor)
     
     return (array_access_node(identifier_node(t.value), arr_i), cursor)
 
@@ -502,9 +492,9 @@ def parse_statements(i, tokens):
         elif i + 1 < len(tokens) and tokens[i + 1].type == TokenType.LBRACK:
             return parse_array_assignment(i,tokens)
         else:
-            raise Exception("Expected assignment operator after identifier")
+            error("Expected assignment operator after identifier",i,tokens)
     else:
-        raise Exception(f"Unexpected statement: {t.type} ({t.value}) at token index {i}")
+        error(f"Unexpected statement",i,tokens)
 
     
     

@@ -59,4 +59,6 @@ v1.0.0 - Added modulo, += and its cousins, input
 
 v1.0.1 - Added built in functions for arrays, added println and print; println takes print's old behavior and print doesn't newline
  - Also fixed New File button
+
+v1.1.0 - Fixed Compound Assignment to arrays, made casting a function, added ord(), updated documentation, fixed example programs
 (You dont know how tired I am)

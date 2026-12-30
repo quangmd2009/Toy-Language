@@ -5,6 +5,8 @@ tokens = []
 
 def tokenize(code):
     tokens.clear()
+
+    line = 1
     
     program = list(code)
     temp = ""
@@ -27,11 +29,6 @@ def tokenize(code):
         "break": (TokenType.BREAK, None),
         "continue": (TokenType.CONTINUE, None),
         "input": (TokenType.INPUT, None),
-        "castnum": (TokenType.CASTNUMBER, None),
-        "castint": (TokenType.CASTINTEGER, None),
-        "castfloat": (TokenType.CASTFLOAT, None),
-        "caststr": (TokenType.CASTSTRING, None),
-        "castchar": (TokenType.CASTCHAR, None),
     }
 
     operators_1 = {
@@ -68,6 +65,9 @@ def tokenize(code):
     while i < len(program):
         c = program[i]
 
+        if c == "\n":
+            line += 1
+
         # Whitespace
         if c.isspace():
             i += 1
@@ -99,9 +99,9 @@ def tokenize(code):
                     temp += program[i]
                     i += 1
 
-                tokens.append(Token(TokenType.NUMBER,float(temp)))
+                tokens.append(Token(TokenType.NUMBER,float(temp),line))
             else:
-                tokens.append(Token(TokenType.NUMBER,int(temp)))
+                tokens.append(Token(TokenType.NUMBER,int(temp),line))
             continue
 
         # Keywords and Identifiers
@@ -115,9 +115,9 @@ def tokenize(code):
 
             if temp in keywords:
                 token_type, value = keywords[temp]
-                tokens.append(Token(token_type,value))
+                tokens.append(Token(token_type,value,line))
             else:
-                tokens.append(Token(TokenType.IDENTIFIER,temp))
+                tokens.append(Token(TokenType.IDENTIFIER,temp,line))
             continue
 
         # Strings
@@ -132,7 +132,7 @@ def tokenize(code):
             if i >= len(program):
                 raise Exception("Unterminated String Literal")
 
-            tokens.append(Token(TokenType.STRING,temp))
+            tokens.append(Token(TokenType.STRING,temp,line))
             i += 1
             continue
 
@@ -142,13 +142,13 @@ def tokenize(code):
             pair = c + program[i + 1]
 
             if pair in operators_2:
-                tokens.append(Token(operators_2[pair],None))
+                tokens.append(Token(operators_2[pair],None,line))
                 i += 2
                 continue
 
         # One character operators
         if c in operators_1:
-            tokens.append(Token(operators_1[c],None))
+            tokens.append(Token(operators_1[c],None,line))
             i += 1
             continue
 

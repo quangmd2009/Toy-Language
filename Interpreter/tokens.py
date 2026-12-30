@@ -55,11 +55,6 @@ class TokenType(Enum):
     STRING = auto()
     TRUE = auto()
     FALSE = auto()
-    CASTNUMBER = auto()
-    CASTINTEGER = auto()
-    CASTFLOAT = auto()
-    CASTSTRING = auto()
-    CASTCHAR = auto()
 
     # Identifiers
     IDENTIFIER = auto()
@@ -71,6 +66,7 @@ class TokenType(Enum):
 
 
 class Token:
-    def __init__(self,type, value):
+    def __init__(self,type, value, line):
         self.type = type
         self.value = value
+        self.line = line

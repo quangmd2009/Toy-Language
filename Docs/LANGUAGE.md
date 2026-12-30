@@ -211,27 +211,33 @@ len(array); # returns the length of array
 Dinky can cast values into four types: int, float, string, and characters.
 
 ### 9.1 Int
-Dinky uses the castint keyword to cast a value to an integer.
+Dinky uses the castint function to cast a value to an integer.
 ```dinky
-castint x;
+castint(x);
 ```
 
 ### 9.2 Float
-Dinky uses the castfloat keyword to cast a value to a floating-point number.
+Dinky uses the castfloat function to cast a value to a floating-point number.
 ```dinky
-castfloat x;
+castfloat(x);
 ```
 
 ### 9.3 String
-Dinky uses the caststr keyword to cast a value to a string.
+Dinky uses the caststr function to cast a value to a string.
 ```dinky
-caststr x;
+caststr(x);
 ```
 
 ### 9.4 Char
-Dinky uses the castchar keyword to cast a value to a char.
+Dinky uses the castchar function to cast a value to a char.
 ```dinky
-castchar x; #
+castchar(x); #
+```
+
+### 9.5 Ord
+Dinky uses the ord function to cast a char to an int.
+```dinky
+ord(x); #
 ```
 
 Type casting returns the converted value without modifying the original variable.

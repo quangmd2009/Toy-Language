@@ -1,3 +1,5 @@
+import math
+
 # len(arr)
 def builtin_len(args):
     if len(args) != 1:
@@ -59,8 +61,54 @@ def builtin_pop(args):
         
         return array.pop()
 
+def builtin_int(args):
+    if not (len(args) == 1):
+        raise Exception("castint() expected 1 argument")
+    val = args[0]
+    return int(val)
+
+def builtin_float(args):
+    if not (len(args) == 1):
+        raise Exception("castfloat() expected 1 argument")
+    val = args[0]
+    return float(val)
+
+def builtin_str(args):
+    if not (len(args) == 1):
+        raise Exception("caststr() expected 1 argument")
+    val = args[0]
+    return str(val)
+
+def builtin_char(args):
+    if not (len(args) == 1):
+        raise Exception("castchar() expected 1 argument")
+    val = args[0]
+    return chr(val)
+
+
+def builtin_num(args):
+    if not (len(args) == 1):
+        raise Exception("castnum() expected 1 argument")
+    val = args[0]
+    if int(val) != float(val):
+        return float(val)
+    else:
+        return int(val)
+
+def builtin_ord(args):
+    if not (len(args) == 1):
+        raise Exception("ord() expected 1 argument")
+    val = args[0]
+    return ord(val)
+
 BUILTINS = {
     "len": builtin_len,
     "add": builtin_add,
     "pop": builtin_pop,
+    "ord": builtin_ord,
+    "castint": builtin_int,
+    "castfloat": builtin_float,
+    "caststr": builtin_str,
+    "castchar": builtin_char,
+    "castnum": builtin_num,
 }
